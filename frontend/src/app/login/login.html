@@ -1,0 +1,13 @@
+<h2>Login</h2>
+<form (ngSubmit)="login()">
+  <label>Username:<br>
+    <input [(ngModel)]="username" name="username" required>
+  </label><br><br>
+  <label>Password:<br>
+    <input type="password" [(ngModel)]="password" name="password" required>
+  </label><br><br>
+  <button type="submit">Login</button>
+</form>
+<div *ngIf="result" [style.color]="result.ok ? 'green' : 'red'">
+  {{ result.message }}
+</div>

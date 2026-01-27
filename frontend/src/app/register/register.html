@@ -1,0 +1,19 @@
+<h2>Register</h2>
+<form (ngSubmit)="register()">
+  <label>Username:<br>
+    <input [(ngModel)]="username" name="username" required>
+  </label><br><br>
+  <label>Password:<br>
+    <input type="password" [(ngModel)]="password" name="password" required>
+  </label><br><br>
+  <label>Role:<br>
+    <select [(ngModel)]="role" name="role">
+      <option value="teacher">Teacher</option>
+      <option value="consultant">Consultant</option>
+    </select>
+  </label><br><br>
+  <button type="submit">Register</button>
+</form>
+<div *ngIf="result" [style.color]="result.ok ? 'green' : 'red'">
+  {{ result.message }}
+</div>
