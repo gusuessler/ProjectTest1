@@ -10,12 +10,17 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 
-@CrossOrigin(origins = "http://localhost:4000")
+@CrossOrigin(origins = { "http://localhost:4200", "http://localhost:4201" })
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-    private static final String SECRET_KEY = "your-very-secret-key-must-be-at-least-32-characters-long-for-hs256"; // Use a secure key in production!
+    private static final String SECRET_KEY = "your-very-secret-key-must-be-at-least-32-characters-long-for-hs256"; // Use
+                                                                                                                   // a
+                                                                                                                   // secure
+                                                                                                                   // key
+                                                                                                                   // in
+                                                                                                                   // production!
     private final UserRepository userRepository;
 
     public UserController(UserRepository userRepository) {
@@ -27,6 +32,7 @@ public class UserController {
         if (userRepository.existsById(user.getUsername())) {
             return ResponseEntity.badRequest().body("Username already exists");
         }
+
         // Hash the password before storing
         String hashedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashedPassword);
@@ -39,26 +45,26 @@ public class UserController {
         try {
             // Since username is the @Id, use findById
             Optional<User> userOpt = userRepository.findById(user.getUsername());
-            
+
             if (userOpt.isPresent()) {
                 User existing = userOpt.get();
-                
+
                 if (passwordEncoder.matches(user.getPassword(), existing.getPassword())) {
                     // Ensure SECRET_KEY is exactly 32 bytes (256 bits) for HS256
                     byte[] keyBytes = SECRET_KEY.getBytes(StandardCharsets.UTF_8);
                     // Pad or truncate to exactly 32 bytes
                     byte[] key32 = new byte[32];
                     System.arraycopy(keyBytes, 0, key32, 0, Math.min(keyBytes.length, 32));
-                    
+
                     // Create SecretKey from bytes
                     Key signingKey = new SecretKeySpec(key32, SignatureAlgorithm.HS256.getJcaName());
-                    
+
                     // Build a JWT
                     String token = Jwts.builder()
-                        .setSubject(existing.getUsername())
-                        .claim("role", existing.getRole())
-                        .signWith(SignatureAlgorithm.HS256, signingKey)
-                        .compact();
+                            .setSubject(existing.getUsername())
+                            .claim("role", existing.getRole())
+                            .signWith(SignatureAlgorithm.HS256, signingKey)
+                            .compact();
                     return ResponseEntity.ok(token);
                 }
             }

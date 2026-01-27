@@ -1,36 +1,60 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatSelectModule,
+    MatSnackBarModule
+  ],
   templateUrl: './register.html',
-  styleUrls: ['./register.scss'],
+  styleUrls: ['./register.scss']
 })
 export class Register {
-  username = '';
-  password = '';
-  role = 'teacher';
-  result: { message: string, ok: boolean } | null = null;
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private snackBar = inject(MatSnackBar);
 
-  constructor(private http: HttpClient, private router: Router) {}
+  registerForm = this.fb.group({
+    username: ['', Validators.required],
+    password: ['', Validators.required],
+    role: ['TEACHER', Validators.required]
+  });
 
-  register() {
-    this.http.post('http://localhost:8080/api/users/register', {
-      username: this.username,
-      password: this.password,
-      role: this.role,
-    }, { responseType: 'text' })
-    .subscribe({
-      next: msg => {
-        this.result = { message: msg + ' - Please login now', ok: true };
-        setTimeout(() => this.router.navigate(['/login']), 1500);
-      },
-      error: err => this.result = { message: err.error || 'Registration failed', ok: false }
-    });
+  roles = [
+    { value: 'TEACHER', viewValue: 'Teacher' },
+    { value: 'CONSULTANT', viewValue: 'Consultant' }
+  ];
+
+  onSubmit() {
+    if (this.registerForm.valid) {
+      this.authService.register(this.registerForm.value).subscribe({
+        next: () => {
+          this.snackBar.open('Registration successful! Please login.', 'Close', { duration: 3000 });
+          this.router.navigate(['/login']);
+        },
+        error: (err) => {
+          this.snackBar.open('Registration failed: ' + (err.error || err.message), 'Close', { duration: 3000 });
+        }
+      });
+    }
   }
 }

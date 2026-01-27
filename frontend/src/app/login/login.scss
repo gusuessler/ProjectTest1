@@ -1,0 +1,53 @@
+.login-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.logo-container {
+  margin-bottom: 2rem;
+  .app-logo {
+    max-width: 150px;
+    height: auto;
+  }
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  
+  mat-card-header {
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  mat-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  mat-card-footer {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 0 0;
+    
+    a {
+      color: #3f51b5;
+      text-decoration: none;
+      font-weight: 500;
+       
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.full-width {
+  width: 100%;
+}
