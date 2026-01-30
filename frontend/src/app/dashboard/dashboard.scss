@@ -1,9 +1,12 @@
 .app-toolbar {
-    background-color: #f5f5f5;
-    /* Light grey */
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
     color: #000;
-    /* Dark text for things like buttons */
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    z-index: 1000;
+    position: relative;
+
 
     .user-profile-section {
         display: flex;

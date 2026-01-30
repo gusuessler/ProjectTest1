@@ -1,7 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { SchoolService } from '../school.service';
+import { ClassService } from '../class.service';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,7 +20,8 @@ import { MatChipsModule } from '@angular/material/chips';
         MatIconModule,
         MatTabsModule,
         MatProgressSpinnerModule,
-        MatChipsModule
+        MatChipsModule,
+        DatePipe
     ],
     template: `
     <div class="profile-container" *ngIf="school; else loadingTpl">
@@ -72,12 +74,27 @@ import { MatChipsModule } from '@angular/material/chips';
                         <mat-card-title>Upcoming Classes</mat-card-title>
                     </mat-card-header>
                     <mat-card-content>
-                        <div class="empty-state">
-                            <mat-icon class="empty-icon">event_busy</mat-icon>
-                            <h3>No classes scheduled</h3>
-                            <p>Check back later for updates to the schedule.</p>
-                            <button mat-button color="primary">Notify Me</button>
+                        <div *ngIf="classes.length > 0; else noClasses" class="classes-list">
+                            <div class="class-item" *ngFor="let cls of classes">
+                                <div class="class-time">
+                                    <span class="time">{{ cls.startTime | date:'shortTime' }}</span>
+                                    <span class="date">{{ cls.startTime | date:'MMM d' }}</span>
+                                </div>
+                                <div class="class-info">
+                                    <h4>{{ cls.title }}</h4>
+                                    <span class="duration">{{ cls.duration }} mins • {{ cls.level || 'All Levels' }}</span>
+                                </div>
+                                <button mat-stroked-button color="primary">Book</button>
+                            </div>
                         </div>
+                        <ng-template #noClasses>
+                            <div class="empty-state">
+                                <mat-icon class="empty-icon">event_busy</mat-icon>
+                                <h3>No classes scheduled</h3>
+                                <p>Check back later for updates to the schedule.</p>
+                                <button mat-button color="primary">Notify Me</button>
+                            </div>
+                        </ng-template>
                     </mat-card-content>
                 </mat-card>
 
@@ -285,6 +302,42 @@ import { MatChipsModule } from '@angular/material/chips';
     }
     .tags { margin-top: 20px; }
 
+    /* Classes List */
+    .classes-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .class-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 16px;
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        transition: all 0.2s;
+        background: #fff;
+    }
+    .class-item:hover {
+        border-color: #cbd5e0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .class-time {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 70px;
+        padding: 8px 12px;
+        background: #f0f4f8;
+        border-radius: 8px;
+        color: #2c3e50;
+    }
+    .class-time .time { font-weight: 700; font-size: 1.1rem; }
+    .class-time .date { font-size: 0.75rem; text-transform: uppercase; color: #718096; }
+    .class-info { flex: 1; }
+    .class-info h4 { margin: 0 0 4px; font-size: 1.1rem; color: #2d3748; }
+    .class-info .duration { font-size: 0.9rem; color: #718096; }
+
     /* Empty State */
     .empty-state {
         text-align: center;
@@ -356,8 +409,10 @@ import { MatChipsModule } from '@angular/material/chips';
 export class SchoolProfileComponent implements OnInit {
     private route = inject(ActivatedRoute);
     private schoolService = inject(SchoolService);
+    private classService = inject(ClassService);
 
     school: any = null;
+    classes: any[] = [];
     loading = true;
     error = false;
 
@@ -377,6 +432,9 @@ export class SchoolProfileComponent implements OnInit {
             next: (data) => {
                 this.school = data;
                 this.loading = false;
+                if (this.school.instructorUsername) {
+                    this.loadClasses(this.school.instructorUsername);
+                }
             },
             error: (err) => {
                 console.error("Error loading school", err);
@@ -385,6 +443,16 @@ export class SchoolProfileComponent implements OnInit {
             }
         });
     }
+
+    loadClasses(username: string) {
+        this.classService.getInstructorClasses(username).subscribe({
+            next: (data) => {
+                this.classes = data;
+            },
+            error: (err) => console.error("Error loading classes", err)
+        });
+    }
+
 
     getCoverImage() {
         if (this.school?.imageUrl) return this.school.imageUrl;

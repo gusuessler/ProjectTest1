@@ -31,9 +31,12 @@ import { Observable, of } from 'rxjs';
   template: `
     <div class="create-page-container">
       <mat-card class="create-card">
+        <div class="card-header-image"></div>
         <mat-card-header>
-          <mat-card-title>Create New School</mat-card-title>
-          <mat-card-subtitle>Establish your digital dojo</mat-card-subtitle>
+          <div class="header-content">
+            <mat-card-title>Create New School</mat-card-title>
+            <mat-card-subtitle>Establish your digital dojo</mat-card-subtitle>
+          </div>
         </mat-card-header>
         
         <mat-card-content>
@@ -43,11 +46,13 @@ import { Observable, of } from 'rxjs';
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>School Name</mat-label>
                 <input matInput [(ngModel)]="school.name" name="name" required placeholder="e.g. Lotus Sanctuary">
+                <mat-icon matSuffix>school</mat-icon>
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Website</mat-label>
                 <input matInput [(ngModel)]="school.website" name="website" placeholder="https://...">
+                <mat-icon matSuffix>language</mat-icon>
               </mat-form-field>
               
               <mat-form-field appearance="outline" class="full-width">
@@ -58,7 +63,7 @@ import { Observable, of } from 'rxjs';
 
             <div class="form-section">
               <h3>Location</h3>
-              <mat-form-field appearance="outline" class="full-width">
+              <mat-form-field appearance="outline" class="full-width search-field">
                 <mat-label>Address Search</mat-label>
                 <input matInput [formControl]="addressControl" [matAutocomplete]="auto" placeholder="Start typing address...">
                 <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onAddressSelected($event)">
@@ -69,36 +74,38 @@ import { Observable, of } from 'rxjs';
                 <mat-icon matSuffix>search</mat-icon>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Selected Address</mat-label>
-                <input matInput [(ngModel)]="school.address" name="address" required readonly>
-              </mat-form-field>
-
-
+              <div *ngIf="school.address" class="selected-address-card">
+                <mat-icon>location_on</mat-icon>
+                <div class="address-details">
+                    <span class="label">Selected Location</span>
+                    <span class="value">{{ school.address }}</span>
+                </div>
+                <button mat-icon-button (click)="school.address = ''; school.latitude = null; school.longitude = null" title="Clear">
+                    <mat-icon>close</mat-icon>
+                </button>
+              </div>
             </div>
 
             <div class="form-section">
               <h3>Media & Branding</h3>
               
-              <div class="file-upload-container">
-                <label class="file-label">
-                  <mat-icon>add_photo_alternate</mat-icon>
-                  <span>Upload Cover Image</span>
-                  <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
-                </label>
-                <div *ngIf="selectedFileName" class="selected-file">
-                   Selected: {{ selectedFileName }}
+              <div class="media-grid">
+                <div class="file-upload-container" [class.has-file]="selectedFileName">
+                    <label class="file-label">
+                    <mat-icon>add_photo_alternate</mat-icon>
+                    <span *ngIf="!selectedFileName">Upload Cover Image</span>
+                    <span *ngIf="selectedFileName" class="file-name">{{ selectedFileName }}</span>
+                    <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+                    </label>
                 </div>
-              </div>
 
-               <div class="file-upload-container">
-                <label class="file-label">
-                  <mat-icon>video_library</mat-icon>
-                  <span>Upload Intro Video</span>
-                  <input type="file" (change)="onVideoSelected($event)" accept="video/*" hidden>
-                </label>
-                 <div *ngIf="selectedVideoName" class="selected-file">
-                   Selected: {{ selectedVideoName }}
+                <div class="file-upload-container" [class.has-file]="selectedVideoName">
+                    <label class="file-label">
+                    <mat-icon>video_library</mat-icon>
+                    <span *ngIf="!selectedVideoName">Upload Intro Video</span>
+                    <span *ngIf="selectedVideoName" class="file-name">{{ selectedVideoName }}</span>
+                    <input type="file" (change)="onVideoSelected($event)" accept="video/*" hidden>
+                    </label>
                 </div>
               </div>
             </div>
@@ -108,62 +115,133 @@ import { Observable, of } from 'rxjs';
         
         <mat-card-actions align="end">
           <button mat-button (click)="cancel()">Cancel</button>
-          <button mat-raised-button color="primary" (click)="saveSchool()" [disabled]="!isValid()">Create School</button>
+          <button mat-raised-button color="primary" (click)="saveSchool()" [disabled]="!isValid() || isSaving">
+            <span *ngIf="!isSaving">Create School</span>
+            <mat-icon *ngIf="isSaving" class="spinning">sync</mat-icon>
+          </button>
         </mat-card-actions>
       </mat-card>
     </div>
   `,
   styles: [`
     .create-page-container {
-      padding: 40px;
+      padding: 40px 20px;
       display: flex;
       justify-content: center;
-      background-color: #f8f9fa; /* Light background */
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
       min-height: calc(100vh - 64px);
     }
     .create-card {
       width: 100%;
       max-width: 800px;
-      padding: 20px;
+      padding: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     }
+    .card-header-image {
+        height: 120px;
+        background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+        margin-bottom: -40px;
+    }
+    mat-card-header {
+        position: relative;
+        padding: 0 24px;
+        margin-bottom: 24px;
+    }
+    .header-content {
+        background: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        width: 100%;
+    }
+    mat-card-title { font-size: 1.5rem; color: #2c3e50; margin-bottom: 8px; }
+    mat-card-subtitle { margin-bottom: 0; color: #7f8c8d; }
+
+    mat-card-content { padding: 0 32px 32px; }
+
     .create-form {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 32px;
       margin-top: 20px;
     }
     .form-section h3 {
-      margin-bottom: 16px;
-      color: #333;
-      border-bottom: 1px solid #eee;
-      padding-bottom: 8px;
+      margin-bottom: 20px;
+      color: #34495e;
+      font-size: 1.1rem;
+      border-left: 4px solid #3f51b5;
+      padding-left: 12px;
+      font-weight: 500;
     }
     .full-width { width: 100%; }
-    .row { display: flex; gap: 16px; }
-    .half-width { flex: 1; }
     
+    .media-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    @media (max-width: 600px) { .media-grid { grid-template-columns: 1fr; } }
+
     .file-upload-container {
-      border: 2px dashed #ccc;
-      border-radius: 8px;
-      padding: 20px;
+      border: 2px dashed #e0e0e0;
+      border-radius: 12px;
+      padding: 30px;
       text-align: center;
       cursor: pointer;
-      margin-bottom: 16px;
-      transition: background 0.3s;
+      transition: all 0.3s ease;
+      background: #fafafa;
     }
     .file-upload-container:hover {
-      background-color: #fafafa;
+      background-color: #f0f4ff;
       border-color: #3f51b5;
+      transform: translateY(-2px);
+    }
+    .file-upload-container.has-file {
+        border-style: solid;
+        border-color: #4caf50;
+        background-color: #e8f5e9;
     }
     .file-label {
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
-      color: #666;
+      color: #7f8c8d;
     }
-    .file-label mat-icon { font-size: 32px; width: 32px; height: 32px; margin-bottom: 8px; }
-    .selected-file { margin-top: 8px; font-size: 0.9em; color: #3f51b5; }
+    .file-label mat-icon { font-size: 40px; width: 40px; height: 40px; margin-bottom: 12px; color: #95a5a6; }
+    .has-file .file-label mat-icon { color: #4caf50; }
+    .file-name { font-weight: 500; color: #2c3e50; word-break: break-all; }
+
+    .selected-address-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #e3f2fd;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-top: -10px; /* Pull up closer to search */
+        border: 1px solid #bbdefb;
+    }
+    .selected-address-card mat-icon { color: #1976d2; }
+    .address-details { flex: 1; display: flex; flex-direction: column; }
+    .address-details .label { font-size: 0.75rem; color: #546e7a; text-transform: uppercase; }
+    .address-details .value { font-weight: 500; color: #0d47a1; }
+    
+    mat-card-actions { 
+        padding: 16px 24px; 
+        background: #f8f9fa;
+        border-top: 1px solid #eee;
+    }
+    
+    .spinning {
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 
+        0% { transform: rotate(0deg); } 
+        100% { transform: rotate(360deg); } 
+    }
   `]
 })
 export class CreateSchoolComponent implements OnInit {
@@ -180,6 +258,9 @@ export class CreateSchoolComponent implements OnInit {
     website: '',
     description: ''
   };
+
+  isSaving = false;
+
 
   selectedFileName: string | null = null;
   selectedVideoName: string | null = null;
@@ -238,13 +319,18 @@ export class CreateSchoolComponent implements OnInit {
     if (this.isValid()) {
       const username = this.authService.username();
       if (username) {
+        this.isSaving = true;
         // Note: Currently handling as JSON. Future update should handle FormData for file uploads.
         const schoolData = { ...this.school };
         this.schoolService.createSchool(schoolData, username).subscribe({
           next: () => {
+            this.isSaving = false;
             this.router.navigate(['/dashboard']);
           },
-          error: (err) => console.error('Error creating school', err)
+          error: (err) => {
+            console.error('Error creating school', err);
+            this.isSaving = false;
+          }
         });
       }
     }
