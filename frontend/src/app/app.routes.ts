@@ -6,7 +6,6 @@ import { DashboardOverview } from './dashboard/overview/dashboard-overview';
 import { LandingComponent } from './landing/landing';
 import { Profile } from './profile/profile';
 import { ClassDetail } from './class-detail/class-detail';
-import { MapComponent } from './map/map';
 import { authGuard } from './auth.guard';
 import { CreateSchoolComponent } from './dashboard/create-school/create-school';
 import { CreateClassComponent } from './dashboard/create-class/create-class';
