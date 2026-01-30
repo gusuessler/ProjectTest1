@@ -75,4 +75,33 @@ public class UserController {
             return ResponseEntity.status(500).body("Error: " + e.getClass().getSimpleName() + " - " + e.getMessage());
         }
     }
+
+    @PutMapping("/{username}/profile-picture")
+    public ResponseEntity<?> updateProfilePicture(@PathVariable String username,
+            @RequestBody ProfilePictureRequest request) {
+        Optional<User> userOpt = userRepository.findById(username);
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        User user = userOpt.get();
+        user.setProfilePictureUrl(request.getProfilePictureUrl());
+        userRepository.save(user);
+
+        return ResponseEntity.ok().body("Profile picture updated successfully");
+    }
+
+    // Inner class for request body
+    public static class ProfilePictureRequest {
+        private String profilePictureUrl;
+
+        public String getProfilePictureUrl() {
+            return profilePictureUrl;
+        }
+
+        public void setProfilePictureUrl(String profilePictureUrl) {
+            this.profilePictureUrl = profilePictureUrl;
+        }
+    }
 }

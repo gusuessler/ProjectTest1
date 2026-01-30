@@ -1,15 +1,19 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '../auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
     selector: 'app-profile',
     standalone: true,
-    imports: [CommonModule, MatCardModule, MatButtonModule, MatIconModule],
+    imports: [CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule],
     templateUrl: './profile.html',
     styleUrls: ['./profile.scss']
 })
@@ -17,11 +21,15 @@ export class Profile implements OnInit {
     authService = inject(AuthService);
     private router = inject(Router);
     private route = inject(ActivatedRoute);
+    private http = inject(HttpClient);
 
     user: any = null;
     loading = true;
     error = false;
     isOwnProfile = false;
+    isEditingPicture = false;
+    newProfilePictureUrl = '';
+    isSaving = false;
 
     ngOnInit() {
         this.route.paramMap.subscribe(params => {
@@ -65,5 +73,42 @@ export class Profile implements OnInit {
 
     backToDashboard() {
         this.router.navigate(['/dashboard']);
+    }
+
+    startEditingPicture() {
+        this.isEditingPicture = true;
+        this.newProfilePictureUrl = this.user.profilePictureUrl || '';
+    }
+
+    cancelEditingPicture() {
+        this.isEditingPicture = false;
+        this.newProfilePictureUrl = '';
+    }
+
+    saveProfilePicture() {
+        if (!this.user?.username) return;
+
+        this.isSaving = true;
+        this.http.put(`http://localhost:4000/api/users/${this.user.username}/profile-picture`, {
+            profilePictureUrl: this.newProfilePictureUrl
+        }, { responseType: 'text' }).subscribe({
+            next: () => {
+                this.user.profilePictureUrl = this.newProfilePictureUrl;
+                this.isEditingPicture = false;
+                this.isSaving = false;
+            },
+            error: (err) => {
+                console.error('Error updating profile picture', err);
+                alert('Failed to update profile picture');
+                this.isSaving = false;
+            }
+        });
+    }
+
+    getProfileImageUrl(): string {
+        if (this.user?.profilePictureUrl) {
+            return this.user.profilePictureUrl;
+        }
+        return `https://ui-avatars.com/api/?name=${this.user?.username || 'User'}&background=random&size=128`;
     }
 }
