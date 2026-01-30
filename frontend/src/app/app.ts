@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './auth.service';
+import { ThemeService } from './theme.service';
 
 @Component({
   selector: 'app-root',
@@ -13,7 +14,8 @@ import { AuthService } from './auth.service';
 export class App implements OnInit {
   constructor(
     public authService: AuthService,
-    private router: Router
+    private router: Router,
+    private themeService: ThemeService
   ) { }
 
   logout() {

@@ -11,12 +11,13 @@ import { AuthService } from '../auth.service';
 import { SchoolService } from '../school.service';
 import { ClassService } from '../class.service';
 import { DataRefreshService } from '../data-refresh.service';
+import { ThemeService } from '../theme.service';
 import { TeacherDashboard } from './teacher-dashboard';
 import { StudentDashboard } from './student-dashboard';
 import { PractitionerDashboard } from './practitioner-dashboard';
-import { CreateSchoolDialog } from './create-school-dialog/create-school-dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @Component({
   selector: 'app-dashboard',
@@ -30,6 +31,7 @@ import { Subscription } from 'rxjs';
     MatMenuModule,
     MatIconModule,
     MatDividerModule,
+    MatSlideToggleModule,
     TeacherDashboard,
     StudentDashboard,
     PractitionerDashboard
@@ -39,6 +41,7 @@ import { Subscription } from 'rxjs';
 })
 export class Dashboard implements OnInit, OnDestroy {
   public authService = inject(AuthService);
+  public themeService = inject(ThemeService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
@@ -133,13 +136,11 @@ export class Dashboard implements OnInit, OnDestroy {
         // Load classes joined by student/practitioner
         this.classService.getParticipantClasses(username).subscribe({
           next: (classes) => {
-            console.log('Participant classes received:', classes);
             // Filter to only upcoming classes and sort by start time
             const now = new Date();
             this.myClasses = classes
               .filter(cls => new Date(cls.startTime) > now)
               .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-            console.log('Filtered upcoming classes:', this.myClasses);
           },
           error: (err) => console.error('Error fetching classes', err)
         });

@@ -1,5 +1,120 @@
 @import 'maplibre-gl/dist/maplibre-gl.css';
 
+:root {
+    --bg-color: #ffffff;
+    --text-color: #2c3e50;
+    --header-bg: #f9f9f9;
+    --menu-bg: #ffffff;
+    --menu-hover-bg: #f8f9fa;
+    --border-color: #f0f0f0;
+    --icon-color: #7f8c8d;
+    --icon-active: #3f51b5;
+    --welcome-label: #95a5a6;
+    --page-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    --profile-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    --school-bg: var(--page-gradient);
+    --header-gradient: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+
+    /* Scrollbar Defaults */
+    --scrollbar-track: #f1f1f1;
+    --scrollbar-thumb: #c1c1c1;
+    --scrollbar-thumb-hover: #a8a8a8;
+}
+
+body.dark-theme {
+    --bg-color: #121212;
+    --text-color: #e0e0e0;
+    --header-bg: #1e1e1e;
+    --menu-bg: #1e1e1e;
+    --menu-hover-bg: #333333;
+    --border-color: #333333;
+    --icon-color: #b0bec5;
+    --icon-active: #81d4fa;
+    --welcome-label: #b0bec5;
+
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    --page-gradient: linear-gradient(135deg, #232526 0%, #414345 100%);
+    /* Mystical Dark */
+    --profile-gradient: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+    /* Gray scale for profile */
+    --school-bg: #121212;
+    /* Flat dark gray for school page */
+    --header-gradient: linear-gradient(to right, #232526, #414345);
+    /* Mystical Dark Header */
+
+    /* Material Overrides for Dark Mode */
+    .mat-mdc-card,
+    .mat-mdc-dialog-container .mdc-dialog__surface {
+        background-color: var(--menu-bg) !important;
+        color: var(--text-color) !important;
+    }
+
+    .mat-mdc-form-field-input-control {
+        color: var(--text-color) !important;
+    }
+
+    /* Form Fields Borders & Colors */
+    .mdc-text-field--outlined:not(.mdc-text-field--focused):not(.mdc-text-field--disabled):not(.mdc-text-field--invalid) .mdc-notched-outline__leading,
+    .mdc-text-field--outlined:not(.mdc-text-field--focused):not(.mdc-text-field--disabled):not(.mdc-text-field--invalid) .mdc-notched-outline__notch,
+    .mdc-text-field--outlined:not(.mdc-text-field--focused):not(.mdc-text-field--disabled):not(.mdc-text-field--invalid) .mdc-notched-outline__trailing {
+        border-color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    .mat-mdc-form-field:not(.mat-form-field-invalid) .mat-mdc-floating-label.mdc-floating-label {
+        color: var(--icon-color) !important;
+    }
+
+    .mat-mdc-input-element,
+    .mat-mdc-select-value {
+        color: var(--text-color) !important;
+    }
+
+    .mat-mdc-select-arrow {
+        color: var(--icon-color) !important;
+    }
+
+    .mat-mdc-select-panel,
+    .mat-mdc-autocomplete-panel {
+        background-color: var(--menu-bg) !important;
+        --mat-autocomplete-background-color: var(--menu-bg);
+    }
+
+    .mat-mdc-option {
+        color: var(--text-color) !important;
+    }
+
+    .mat-mdc-option:hover,
+    .mat-mdc-option:focus,
+    .mat-mdc-option.mdc-list-item--selected {
+        background-color: var(--menu-hover-bg) !important;
+        color: var(--text-color) !important;
+    }
+
+    /* Input Placeholders */
+    ::placeholder,
+    .mat-mdc-input-element::placeholder {
+        color: rgba(255, 255, 255, 0.5) !important;
+    }
+
+    /* Disabled Button Override */
+    .mat-mdc-raised-button[disabled],
+    .mat-mdc-raised-button.mat-mdc-button-disabled {
+        background-color: rgba(255, 255, 255, 0.12) !important;
+        color: rgba(255, 255, 255, 0.38) !important;
+    }
+
+    /* Primary Button Text in Dark Mode */
+    .mat-mdc-raised-button.mat-primary:not([disabled]) {
+        color: white !important;
+    }
+
+    /* Dark Mode Scrollbar */
+    --scrollbar-track: #000000;
+    --scrollbar-thumb: #424242;
+    --scrollbar-thumb-hover: #616161;
+}
+
 html {
     box-sizing: border-box;
 }
@@ -18,6 +133,8 @@ body {
 body {
     margin: 0;
     font-family: Roboto, "Helvetica Neue", sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
 }
 
 // Global styles for Angular Material Overlay components (Menus, Dialogs)
@@ -26,6 +143,7 @@ body {
     min-width: 320px !important;
     max-width: none !important;
     /* Ensure it can grow */
+    background-color: var(--menu-bg) !important;
 
     /* Target the inner content container to manage padding interaction */
     .mat-mdc-menu-content {
@@ -40,14 +158,15 @@ body {
         padding: 20px 24px;
         display: flex;
         flex-direction: column;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--border-color);
         margin-bottom: 8px;
         cursor: default;
         outline: none;
+        background-color: var(--menu-bg);
 
         .welcome-label {
             font-size: 0.85rem;
-            color: #95a5a6;
+            color: var(--welcome-label);
             text-transform: uppercase;
             letter-spacing: 1px;
             margin-bottom: 4px;
@@ -57,7 +176,7 @@ body {
         .username-display {
             font-size: 1.25rem;
             font-weight: 600;
-            color: #2c3e50;
+            color: var(--text-color);
         }
 
         .role-badge {
@@ -95,18 +214,39 @@ body {
         padding: 0 24px;
         display: flex;
         align-items: center;
+        background-color: var(--menu-bg);
+        color: var(--text-color);
 
         mat-icon {
             margin-right: 16px;
-            color: #7f8c8d;
+            color: var(--icon-color);
         }
 
         &:hover {
-            background-color: #f8f9fa;
+            background-color: var(--menu-hover-bg);
 
             mat-icon {
-                color: #3f51b5;
+                color: var(--icon-active);
             }
         }
     }
+}
+
+/* Global Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    background-color: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
 }

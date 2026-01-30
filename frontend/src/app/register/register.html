@@ -1,8 +1,12 @@
 <div class="register-container">
+  <button mat-icon-button (click)="themeService.toggleTheme()" class="theme-toggle">
+    <mat-icon>{{ themeService.isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
   <div class="logo-container">
     <a routerLink="/">
       <img src="assets/logoTriad.png" alt="Yuj Triad Logo" class="app-logo-triad">
-      <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="app-logo-name">
+      <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="app-logo-name"
+        [class.inverted-logo]="themeService.isDarkMode()">
     </a>
   </div>
 

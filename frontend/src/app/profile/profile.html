@@ -12,25 +12,17 @@
         <div class="profile-header">
             <div class="avatar-container">
                 <img [src]="getProfileImageUrl()" alt="Profile Avatar" class="profile-avatar">
-                <button mat-mini-fab color="primary" class="edit-avatar-btn" *ngIf="isOwnProfile && !isEditingPicture"
-                    (click)="startEditingPicture()">
-                    <mat-icon>edit</mat-icon>
-                </button>
-            </div>
 
-            <!-- Edit Profile Picture Form -->
-            <div class="edit-picture-form" *ngIf="isEditingPicture">
-                <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Profile Picture URL</mat-label>
-                    <input matInput [(ngModel)]="newProfilePictureUrl" placeholder="https://example.com/image.jpg">
-                    <mat-icon matSuffix>image</mat-icon>
-                </mat-form-field>
-                <div class="form-actions">
-                    <button mat-button (click)="cancelEditingPicture()" [disabled]="isSaving">Cancel</button>
-                    <button mat-raised-button color="primary" (click)="saveProfilePicture()" [disabled]="isSaving">
-                        {{ isSaving ? 'Saving...' : 'Save' }}
-                    </button>
-                </div>
+                <!-- Hidden file input -->
+                <input type="file" id="profilePictureInput" accept="image/*" (change)="onFileSelected($event)"
+                    style="display: none;">
+
+                <!-- Button shows 'add_a_photo' icon if no picture, 'edit' if picture exists -->
+                <button mat-mini-fab color="primary" class="edit-avatar-btn" *ngIf="isOwnProfile"
+                    (click)="triggerFileInput()" [disabled]="isSaving"
+                    [matTooltip]="hasProfilePicture() ? 'Change profile picture' : 'Add profile picture'">
+                    <mat-icon>{{ hasProfilePicture() ? 'edit' : 'add_a_photo' }}</mat-icon>
+                </button>
             </div>
 
             <h2>{{ user.username }}</h2>
@@ -59,9 +51,6 @@
             </div>
         </mat-card-content>
 
-        <mat-card-actions align="end">
-            <button mat-button (click)="backToDashboard()">Back to Dashboard</button>
-            <button mat-raised-button color="primary" *ngIf="isOwnProfile">Edit Profile</button>
-        </mat-card-actions>
+
     </mat-card>
 </div>

@@ -15,8 +15,8 @@ public class User {
     @Column(nullable = false)
     private String role; // "STUDENT", "TEACHER", "PRACTITIONER"
 
-    @Column(length = 500)
-    private String profilePictureUrl;
+    @Column(columnDefinition = "TEXT")
+    private String profileImage;
 
     public User() {
     } // default constructor for JPA and JSON
@@ -52,11 +52,11 @@ public class User {
         this.role = role;
     }
 
-    public String getProfilePictureUrl() {
-        return profilePictureUrl;
+    public String getProfileImage() {
+        return profileImage;
     }
 
-    public void setProfilePictureUrl(String profilePictureUrl) {
-        this.profilePictureUrl = profilePictureUrl;
+    public void setProfileImage(String profileImage) {
+        this.profileImage = profileImage;
     }
 }

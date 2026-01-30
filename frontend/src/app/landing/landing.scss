@@ -5,15 +5,33 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-color: #fcfcfc;
-    padding: 20px;
+    background-color: var(--bg-color);
+    padding: 10px; // Reduced padding to ensure fit
     font-family: 'Outfit', sans-serif;
     width: 100%;
-    overflow-x: hidden; // Prevent horizontal scroll
+    overflow-x: hidden;
+    position: relative;
+    gap: 30px; // Reduced spacing to prevent overflow
+
+    .theme-toggle {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 10;
+        color: var(--icon-color);
+        background: var(--menu-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+        &:hover {
+            background: var(--menu-hover-bg);
+            color: var(--text-color);
+        }
+    }
 
     .hero-section {
         text-align: center;
-        margin-bottom: 40px;
+        margin: 0;
         width: 100%;
         max-width: 800px;
         padding: 0 10px;
@@ -37,15 +55,21 @@
                 width: 260px;
                 height: auto;
                 max-width: 100%;
+
+                &.inverted-logo {
+                    filter: brightness(0) invert(1);
+                }
             }
         }
 
         .tagline {
             font-size: 1.2rem;
-            color: #666;
+            color: var(--text-color);
+            opacity: 0.8;
             font-weight: 300;
             letter-spacing: 1px;
             line-height: 1.5;
+            margin: 0; // Reset margin to avoid extra spacing
         }
     }
 
@@ -54,7 +78,7 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 24px;
-        margin-bottom: 50px;
+        margin: 0;
         width: 100%;
         max-width: 1100px;
         padding: 0 10px;
@@ -63,16 +87,16 @@
             flex: 1 1 260px;
             max-width: 320px;
             min-height: 300px;
-            background: #fff;
+            background: var(--menu-bg);
             border-radius: 24px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
             text-decoration: none;
-            color: inherit;
+            color: var(--text-color);
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
             border-top-width: 6px;
             position: relative;
             overflow: hidden;
@@ -85,13 +109,13 @@
                 h3 {
                     font-size: 1.6rem;
                     margin: 0 0 12px 0;
-                    color: #2c3e50;
+                    color: var(--text-color);
                     font-weight: 600;
                 }
 
                 p {
                     margin: 0;
-                    color: #7f8c8d;
+                    color: var(--icon-color);
                     font-weight: 400;
                     line-height: 1.5;
                 }
@@ -102,43 +126,42 @@
                 box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
             }
 
-            // Distinct Styles
             &.student-card {
                 border-top-color: #1565c0;
 
-                &:hover {
-                    border-color: #bbdefb;
-                    background: linear-gradient(to bottom right, #fff, #f0f7ff);
-                }
-
                 h3 {
                     color: #1565c0;
+                }
+
+                &:hover {
+                    border-color: #bbdefb;
+                    background: var(--menu-hover-bg);
                 }
             }
 
             &.teacher-card {
                 border-top-color: #7b1fa2;
 
-                &:hover {
-                    border-color: #e1bee7;
-                    background: linear-gradient(to bottom right, #fff, #fbf4fc);
-                }
-
                 h3 {
                     color: #7b1fa2;
+                }
+
+                &:hover {
+                    border-color: #e1bee7;
+                    background: var(--menu-hover-bg);
                 }
             }
 
             &.practitioner-card {
                 border-top-color: #2e7d32;
 
-                &:hover {
-                    border-color: #a5d6a7;
-                    background: linear-gradient(to bottom right, #fff, #f1f8e9);
-                }
-
                 h3 {
                     color: #2e7d32;
+                }
+
+                &:hover {
+                    border-color: #a5d6a7;
+                    background: var(--menu-hover-bg);
                 }
             }
         }
@@ -148,10 +171,11 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        color: #666;
+        color: var(--text-color);
+        opacity: 0.8;
         flex-wrap: wrap;
         justify-content: center;
-        margin-bottom: 40px;
+        margin: 0;
 
         span {
             font-size: 1rem;

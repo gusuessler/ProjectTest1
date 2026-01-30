@@ -140,11 +140,15 @@ import { Observable, of } from 'rxjs';
     </div>
   `,
   styles: [`
+    mat-card-subtitle { color: var(--icon-color); }
+    /* Ensure default buttons (like Cancel) use theme text color, unlike raised primary buttons */
+    button[mat-button] { color: var(--text-color); }
+    
     .create-page-container {
       padding: 40px;
       display: flex;
       justify-content: center;
-      background-color: #f8f9fa;
+      background: var(--page-gradient);
       min-height: calc(100vh - 64px);
     }
     .create-card {
@@ -160,12 +164,12 @@ import { Observable, of } from 'rxjs';
     }
     .form-section h3 {
       margin-bottom: 16px;
-      color: #333;
-      border-bottom: 1px solid #eee;
+      color: var(--text-color);
+      border-bottom: 1px solid var(--border-color);
       padding-bottom: 8px;
     }
     .section-hint {
-        color: #666;
+        color: var(--icon-color);
         margin-bottom: 16px;
         font-size: 0.9em;
     }
@@ -174,26 +178,27 @@ import { Observable, of } from 'rxjs';
     .half-width { flex: 1; }
 
     .file-upload-container {
-      border: 2px dashed #ccc;
+      border: 2px dashed var(--border-color);
       border-radius: 8px;
       padding: 20px;
       text-align: center;
       cursor: pointer;
       transition: background 0.3s;
+      color: var(--text-color);
     }
     .file-upload-container:hover {
-      background-color: #fafafa;
-      border-color: #3f51b5;
+      background-color: var(--menu-hover-bg);
+      border-color: var(--icon-active);
     }
     .file-label {
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
-      color: #666;
+      color: var(--icon-color);
     }
     .file-label mat-icon { font-size: 32px; width: 32px; height: 32px; margin-bottom: 8px; }
-    .selected-file { margin-top: 8px; font-size: 0.9em; color: #3f51b5; }
+    .selected-file { margin-top: 8px; font-size: 0.9em; color: var(--icon-active); }
   `]
 })
 export class CreateClassComponent implements OnInit {

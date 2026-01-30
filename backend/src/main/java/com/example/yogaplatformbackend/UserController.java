@@ -76,6 +76,25 @@ public class UserController {
         }
     }
 
+    @GetMapping("/{username}")
+    public ResponseEntity<?> getUserProfile(@PathVariable String username) {
+        Optional<User> userOpt = userRepository.findById(username);
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        User user = userOpt.get();
+        // Create a DTO to avoid sending password
+        UserProfileDTO profile = new UserProfileDTO();
+        profile.setUsername(user.getUsername());
+        profile.setRole(user.getRole());
+        // Map entity's profileImage to DTO's profilePictureUrl
+        profile.setProfilePictureUrl(user.getProfileImage());
+
+        return ResponseEntity.ok(profile);
+    }
+
     @PutMapping("/{username}/profile-picture")
     public ResponseEntity<?> updateProfilePicture(@PathVariable String username,
             @RequestBody ProfilePictureRequest request) {
@@ -86,7 +105,8 @@ public class UserController {
         }
 
         User user = userOpt.get();
-        user.setProfilePictureUrl(request.getProfilePictureUrl());
+        // Map DTO's profilePictureUrl to entity's profileImage
+        user.setProfileImage(request.getProfilePictureUrl());
         userRepository.save(user);
 
         return ResponseEntity.ok().body("Profile picture updated successfully");
@@ -95,6 +115,37 @@ public class UserController {
     // Inner class for request body
     public static class ProfilePictureRequest {
         private String profilePictureUrl;
+
+        public String getProfilePictureUrl() {
+            return profilePictureUrl;
+        }
+
+        public void setProfilePictureUrl(String profilePictureUrl) {
+            this.profilePictureUrl = profilePictureUrl;
+        }
+    }
+
+    // DTO for user profile (excludes password)
+    public static class UserProfileDTO {
+        private String username;
+        private String role;
+        private String profilePictureUrl;
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public String getRole() {
+            return role;
+        }
+
+        public void setRole(String role) {
+            this.role = role;
+        }
 
         public String getProfilePictureUrl() {
             return profilePictureUrl;

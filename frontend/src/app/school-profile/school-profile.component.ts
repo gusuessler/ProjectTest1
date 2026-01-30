@@ -196,7 +196,7 @@ import { catchError } from 'rxjs/operators';
     styles: [`
     .profile-container {
         min-height: 100vh;
-        background: #f5f7fa;
+        background: var(--school-bg);
         padding-bottom: 60px;
     }
     
@@ -207,9 +207,9 @@ import { catchError } from 'rxjs/operators';
         justify-content: center;
         height: 60vh;
         gap: 16px;
-        color: #666;
+        color: var(--icon-color);
     }
-    .error-container h2 { margin: 0; color: #333; }
+    .error-container h2 { margin: 0; color: var(--text-color); }
 
     /* Hero */
     .hero-section {
@@ -290,20 +290,27 @@ import { catchError } from 'rxjs/operators';
         border-radius: 16px;
         border: none;
         box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-        background: white;
+        background: var(--menu-bg);
         margin-bottom: 24px;
         overflow: hidden;
     }
     mat-card-header { padding: 24px 24px 0; margin-bottom: 16px; }
-    mat-card-title { font-size: 1.4rem; font-weight: 600; color: #2c3e50; }
+    mat-card-title { font-size: 1.4rem; font-weight: 600; color: var(--text-color); }
     mat-card-content { padding: 0 24px 24px; }
 
     .description {
         line-height: 1.7;
         font-size: 1.05rem;
-        color: #4a5568;
+        color: var(--text-color);
     }
-    .tags { margin-top: 20px; }
+    .tags { 
+        margin-top: 20px; 
+    }
+    .tags mat-chip {
+        background-color: var(--menu-hover-bg) !important;
+        color: var(--text-color) !important;
+        --mdc-chip-label-text-color: var(--text-color) !important;
+    }
 
     /* Classes List */
     .classes-list {
@@ -316,13 +323,13 @@ import { catchError } from 'rxjs/operators';
         align-items: center;
         gap: 20px;
         padding: 16px;
-        border: 1px solid #edf2f7;
+        border: 1px solid var(--border-color);
         border-radius: 12px;
         transition: all 0.2s;
-        background: #fff;
+        background: var(--menu-bg);
     }
     .class-item:hover {
-        border-color: #cbd5e0;
+        border-color: var(--icon-active);
         box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
     .class-time {
@@ -331,82 +338,85 @@ import { catchError } from 'rxjs/operators';
         align-items: center;
         min-width: 70px;
         padding: 8px 12px;
-        background: #f0f4f8;
+        background: var(--menu-hover-bg);
         border-radius: 8px;
-        color: #2c3e50;
+        color: var(--text-color);
     }
     .class-time .time { font-weight: 700; font-size: 1.1rem; }
-    .class-time .date { font-size: 0.75rem; text-transform: uppercase; color: #718096; }
+    .class-time .date { font-size: 0.75rem; text-transform: uppercase; color: var(--icon-color); }
     .class-info { flex: 1; }
-    .class-info h4 { margin: 0 0 4px; font-size: 1.1rem; color: #2d3748; }
-    .class-info .duration { font-size: 0.9rem; color: #718096; }
+    .class-info h4 { margin: 0 0 4px; font-size: 1.1rem; color: var(--text-color); }
+    .class-info .duration { font-size: 0.9rem; color: var(--icon-color); }
 
     /* Empty State */
     .empty-state {
         text-align: center;
         padding: 40px 20px;
-        background: #f8fafc;
+        background: var(--menu-hover-bg);
         border-radius: 8px;
-        border: 2px dashed #e2e8f0;
+        border: 2px dashed var(--border-color);
     }
-    .empty-icon { font-size: 48px; width: 48px; height: 48px; color: #cbd5e0; margin-bottom: 16px; }
-    .empty-state h3 { margin: 0 0 8px; color: #4a5568; }
-    .empty-state p { margin: 0 0 16px; color: #718096; }
+    .empty-icon { font-size: 48px; width: 48px; height: 48px; color: var(--icon-color); margin-bottom: 16px; }
+    .empty-state h3 { margin: 0 0 8px; color: var(--text-color); }
+    .empty-state p { margin: 0 0 16px; color: var(--icon-color); }
+    .empty-state button { color: var(--icon-active); }
 
     /* Reviews */
+
     .rating-summary {
         display: flex;
         align-items: flex-end;
         gap: 12px;
         margin-bottom: 24px;
         padding-bottom: 24px;
-        border-bottom: 1px solid #edf2f7;
+        border-bottom: 1px solid var(--border-color);
     }
-    .big-score { font-size: 3rem; font-weight: 800; line-height: 1; color: #2c3e50; }
+    .big-score { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--text-color); }
     .stars { color: #f6ad55; display: flex; }
-    .count { color: #718096; padding-bottom: 8px; }
+    .count { color: var(--icon-color); padding-bottom: 8px; }
     .review-item {
-        background: #f8fafc;
+        background: var(--menu-hover-bg);
         padding: 16px;
         border-radius: 12px;
     }
     .review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .review-header .avatar {
-        width: 32px; height: 32px; background: #ebf4ff; color: #4299e1;
+        width: 32px; height: 32px; background: var(--menu-hover-bg); color: var(--icon-active);
         border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;
+        border: 1px solid var(--border-color);
     }
     .review-header .author { display: flex; flex-direction: column; line-height: 1.2; }
-    .review-header .name { font-weight: 600; font-size: 0.9rem; }
-    .review-header .date { font-size: 0.75rem; color: #718096; }
-    .review-text { margin: 0; color: #4a5568; line-height: 1.5; font-style: italic; }
+    .review-header .name { font-weight: 600; font-size: 0.9rem; color: var(--text-color); }
+    .review-header .date { font-size: 0.75rem; color: var(--icon-color); }
+    .review-text { margin: 0; color: var(--text-color); line-height: 1.5; font-style: italic; }
 
     /* Sidebar Items */
     .contact-list { display: flex; flex-direction: column; gap: 16px; }
-    .contact-item { display: flex; align-items: center; gap: 12px; color: #4a5568; }
-    .contact-item mat-icon { color: #a0aec0; }
-    .contact-item a { color: #3182ce; text-decoration: none; font-weight: 500; }
+    .contact-item { display: flex; align-items: center; gap: 12px; color: var(--text-color); }
+    .contact-item mat-icon { color: var(--icon-color); }
+    .contact-item a { color: var(--icon-active); text-decoration: none; font-weight: 500; }
 
     .map-card-placeholder {
         height: 200px;
-        background: #e2e8f0;
+        background: var(--menu-hover-bg);
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
         transition: opacity 0.2s;
     }
-    .map-bg { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #718096; font-weight: 500; }
+    .map-bg { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--icon-color); font-weight: 500; }
     .map-card-placeholder:hover { opacity: 0.9; }
 
     .instructor-preview { display: flex; align-items: center; gap: 16px; }
     .instructor-avatar {
-        width: 48px; height: 48px; background: #e2e8f0; border-radius: 50%;
+        width: 48px; height: 48px; background: var(--menu-hover-bg); border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
-        font-weight: 700; color: #4a5568; font-size: 1.2rem;
+        font-weight: 700; color: var(--text-color); font-size: 1.2rem;
     }
     .instructor-info { display: flex; flex-direction: column; }
-    .instructor-info .name { font-weight: 600; color: #2c3e50; }
-    .instructor-info .role { font-size: 0.85rem; color: #718096; }
+    .instructor-info .name { font-weight: 600; color: var(--text-color); }
+    .instructor-info .role { font-size: 0.85rem; color: var(--icon-color); }
   `]
 })
 export class SchoolProfileComponent implements OnInit {

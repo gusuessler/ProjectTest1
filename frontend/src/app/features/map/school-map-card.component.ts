@@ -4,11 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 @Component({
-    selector: 'app-school-map-card',
-    standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
+  selector: 'app-school-map-card',
+  standalone: true,
+  imports: [CommonModule, MatButtonModule, MatIconModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
     <div class="school-card">
       <div class="card-header">
         <span class="role-badge" 
@@ -44,11 +44,11 @@ import { MatIconModule } from '@angular/material/icon';
       </div>
     </div>
   `,
-    styles: [`
+  styles: [`
     .school-card {
       width: 280px;
       padding: 16px;
-      background: white;
+      background: var(--menu-bg);
       border-radius: 16px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.15);
       font-family: 'Inter', sans-serif;
@@ -78,13 +78,13 @@ import { MatIconModule } from '@angular/material/icon';
       padding: 0;
       min-width: 0;
     }
-    .close-btn mat-icon { font-size: 18px; width: 18px; height: 18px; color: #888; }
+    .close-btn mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--icon-color); }
 
     h3 {
       margin: 0 0 8px 0;
       font-size: 18px;
       font-weight: 600;
-      color: #222;
+      color: var(--text-color);
     }
 
     .info-row {
@@ -92,7 +92,7 @@ import { MatIconModule } from '@angular/material/icon';
       align-items: center;
       gap: 6px;
       margin-bottom: 12px;
-      color: #666;
+      color: var(--icon-color);
     }
 
     .small-icon { font-size: 16px; width: 16px; height: 16px; }
@@ -101,7 +101,7 @@ import { MatIconModule } from '@angular/material/icon';
     .description {
       margin: 0 0 16px 0;
       font-size: 13px;
-      color: #555;
+      color: var(--text-color);
       line-height: 1.4;
     }
 
@@ -118,6 +118,6 @@ import { MatIconModule } from '@angular/material/icon';
   `]
 })
 export class SchoolMapCardComponent {
-    @Input() data: any;
-    @Output() close = new EventEmitter<void>();
+  @Input() data: any;
+  @Output() close = new EventEmitter<void>();
 }

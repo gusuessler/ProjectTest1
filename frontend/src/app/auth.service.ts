@@ -67,6 +67,7 @@ export class AuthService {
   }
 
   username = signal<string | null>(null);
+  profilePictureUrl = signal<string | null>(null);
 
   private decodeToken(token: string): void {
     try {
@@ -79,11 +80,33 @@ export class AuthService {
       const payload = JSON.parse(jsonPayload);
       this.userRole.set(payload.role || null);
       this.username.set(payload.sub || null); // 'sub' usually holds username
+
+      // Fetch profile data to get the picture
+      if (this.username()) {
+        this.fetchCurrentUserProfile();
+      }
     } catch (e) {
       console.error('Failed to decode token', e);
       this.userRole.set(null);
       this.username.set(null);
+      this.profilePictureUrl.set(null);
     }
+  }
+
+  fetchCurrentUserProfile() {
+    const user = this.username();
+    if (user) {
+      this.getUserProfile(user).subscribe({
+        next: (profile) => {
+          this.profilePictureUrl.set(profile.profilePictureUrl || null);
+        },
+        error: (err) => console.error('Failed to fetch user profile', err)
+      });
+    }
+  }
+
+  updateProfilePicture(url: string) {
+    this.profilePictureUrl.set(url);
   }
 
   isAuthenticated(): boolean {

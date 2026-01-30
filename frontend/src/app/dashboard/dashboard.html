@@ -1,7 +1,8 @@
 <mat-toolbar class="app-toolbar">
     <div class="logo-area" routerLink="/dashboard">
         <img src="assets/logoTriad.png" alt="Yuj Triad Logo" class="toolbar-logo-triad">
-        <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="toolbar-logo-name">
+        <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="toolbar-logo-name"
+            [class.inverted-logo]="themeService.isDarkMode()">
     </div>
     <!-- My School Menu (Teacher Only) -->
     <ng-container *ngIf="authService.userRole() === 'TEACHER'">
@@ -41,11 +42,12 @@
                 <mat-icon>event</mat-icon>
                 <div style="display: flex; flex-direction: column; align-items: flex-start;">
                     <span style="font-weight: 500;">{{ yogaClass.title }}</span>
-                    <span style="font-size: 0.85rem; color: #666;">{{ yogaClass.startTime | date:'MMM d, h:mm a'
+                    <span style="font-size: 0.85rem; color: var(--icon-color);">{{ yogaClass.startTime | date:'MMM d,
+                        h:mm a'
                         }}</span>
                 </div>
             </button>
-            <div *ngIf="myClasses.length === 0" style="padding: 8px 16px; color: #666; font-size: 0.9rem;">
+            <div *ngIf="myClasses.length === 0" style="padding: 8px 16px; color: var(--icon-color); font-size: 0.9rem;">
                 No upcoming classes
             </div>
             <!-- Only show Create Class for teachers -->
@@ -69,7 +71,7 @@
             [routerLink]="['/dashboard/profile', authService.username()]"
             (mouseenter)="!profileTrigger.menuOpen && profileTrigger.openMenu(); profileMenuEnter()"
             (mouseleave)="profileMenuLeave(profileTrigger)" class="profile-trigger">
-            <img [src]="'https://ui-avatars.com/api/?name=' + authService.username() + '&background=random'"
+            <img [src]="authService.profilePictureUrl() || 'https://ui-avatars.com/api/?name=' + authService.username() + '&background=random'"
                 alt="Profile" class="profile-avatar">
         </button>
 
@@ -87,6 +89,10 @@
                 <button mat-menu-item [routerLink]="['/dashboard/profile', authService.username()]">
                     <mat-icon>person</mat-icon>
                     <span>View Profile</span>
+                </button>
+                <button mat-menu-item (click)="themeService.toggleTheme()">
+                    <mat-icon>{{ themeService.isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+                    <span>{{ themeService.isDarkMode() ? 'Light Mode' : 'Dark Mode' }}</span>
                 </button>
                 <mat-divider></mat-divider>
                 <button mat-menu-item (click)="logout()">

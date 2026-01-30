@@ -1,8 +1,12 @@
 <div class="landing-container">
+    <button mat-icon-button (click)="themeService.toggleTheme()" class="theme-toggle">
+        <mat-icon>{{ themeService.isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
     <div class="hero-section">
         <a routerLink="/" class="logo-stack">
             <img src="assets/logoTriad.png" alt="Yuj Triad" class="hero-logo-triad">
-            <img src="assets/logoYujNameBlack.png" alt="Yuj Academy" class="hero-logo-name">
+            <img src="assets/logoYujNameBlack.png" alt="Yuj Academy" class="hero-logo-name"
+                [class.inverted-logo]="themeService.isDarkMode()">
         </a>
         <p class="tagline">Find your center. Choose your path.</p>
     </div>

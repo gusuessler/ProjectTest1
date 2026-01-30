@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../auth.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -13,7 +14,7 @@ import { HttpClient } from '@angular/common/http';
 @Component({
     selector: 'app-profile',
     standalone: true,
-    imports: [CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule],
+    imports: [CommonModule, FormsModule, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatTooltipModule],
     templateUrl: './profile.html',
     styleUrls: ['./profile.scss']
 })
@@ -75,18 +76,38 @@ export class Profile implements OnInit {
         this.router.navigate(['/dashboard']);
     }
 
-    startEditingPicture() {
-        this.isEditingPicture = true;
-        this.newProfilePictureUrl = this.user.profilePictureUrl || '';
+    onFileSelected(event: any) {
+        const file = event.target.files[0];
+        if (file) {
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file');
+                return;
+            }
+
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size must be less than 5MB');
+                return;
+            }
+
+            // Convert to base64 for preview and storage
+            const reader = new FileReader();
+            reader.onload = (e: any) => {
+                this.newProfilePictureUrl = e.target.result;
+                this.saveProfilePicture();
+            };
+            reader.readAsDataURL(file);
+        }
     }
 
-    cancelEditingPicture() {
-        this.isEditingPicture = false;
-        this.newProfilePictureUrl = '';
+    triggerFileInput() {
+        const fileInput = document.getElementById('profilePictureInput') as HTMLInputElement;
+        fileInput?.click();
     }
 
     saveProfilePicture() {
-        if (!this.user?.username) return;
+        if (!this.user?.username || !this.newProfilePictureUrl) return;
 
         this.isSaving = true;
         this.http.put(`http://localhost:4000/api/users/${this.user.username}/profile-picture`, {
@@ -94,8 +115,12 @@ export class Profile implements OnInit {
         }, { responseType: 'text' }).subscribe({
             next: () => {
                 this.user.profilePictureUrl = this.newProfilePictureUrl;
-                this.isEditingPicture = false;
+                // Update specific signal in AuthService so other components react
+                if (this.isOwnProfile) {
+                    this.authService.updateProfilePicture(this.newProfilePictureUrl);
+                }
                 this.isSaving = false;
+                this.newProfilePictureUrl = '';
             },
             error: (err) => {
                 console.error('Error updating profile picture', err);
@@ -110,5 +135,9 @@ export class Profile implements OnInit {
             return this.user.profilePictureUrl;
         }
         return `https://ui-avatars.com/api/?name=${this.user?.username || 'User'}&background=random&size=128`;
+    }
+
+    hasProfilePicture(): boolean {
+        return !!this.user?.profilePictureUrl;
     }
 }

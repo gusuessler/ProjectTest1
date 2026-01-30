@@ -3,7 +3,7 @@
     justify-content: center;
     padding: 40px 20px;
     min-height: calc(100vh - 65px);
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background: var(--profile-gradient);
 }
 
 .profile-card {
@@ -12,14 +12,15 @@
     border-radius: 24px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
     overflow: hidden;
+    background-color: var(--menu-bg);
 
     .profile-header {
         display: flex;
         flex-direction: column;
         align-items: center;
         padding: 40px 20px 20px;
-        background: linear-gradient(to bottom, #f9f9f9, #fff);
-        border-bottom: 1px solid #f0f0f0;
+        background: var(--menu-bg);
+        border-bottom: 1px solid var(--border-color);
 
         .avatar-container {
             position: relative;
@@ -27,9 +28,10 @@
             height: 120px;
             border-radius: 50%;
             padding: 4px;
-            background: #fff;
+            background: var(--menu-bg);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             margin-bottom: 16px;
+            border: 2px solid var(--border-color);
 
             .profile-avatar {
                 width: 100%;
@@ -53,7 +55,7 @@
             max-width: 400px;
             margin: 16px 0;
             padding: 16px;
-            background: #f8f9fa;
+            background: var(--menu-hover-bg);
             border-radius: 12px;
 
             .full-width {
@@ -70,7 +72,7 @@
 
         h2 {
             margin: 0 0 8px;
-            color: #2c3e50;
+            color: var(--text-color);
             font-size: 1.8rem;
             font-weight: 600;
         }
@@ -110,7 +112,7 @@
         .info-section {
             h3 {
                 font-size: 1.1rem;
-                color: #333;
+                color: var(--text-color);
                 margin-bottom: 20px;
                 font-weight: 500;
             }
@@ -120,11 +122,11 @@
                 align-items: center;
                 margin-bottom: 20px;
                 padding: 12px;
-                background-color: #f8f9fa;
+                background-color: var(--menu-hover-bg);
                 border-radius: 12px;
 
                 mat-icon {
-                    color: #7f8c8d;
+                    color: var(--icon-color);
                     margin-right: 16px;
                 }
 
@@ -134,14 +136,14 @@
 
                     .label {
                         font-size: 0.75rem;
-                        color: #95a5a6;
+                        color: var(--welcome-label);
                         text-transform: uppercase;
                         letter-spacing: 0.5px;
                     }
 
                     .value {
                         font-size: 1rem;
-                        color: #2c3e50;
+                        color: var(--text-color);
                         font-weight: 500;
                     }
                 }
@@ -151,7 +153,7 @@
 
     mat-card-actions {
         padding: 16px 24px;
-        background-color: #fff;
-        border-top: 1px solid #f0f0f0;
+        background-color: var(--menu-bg);
+        border-top: 1px solid var(--border-color);
     }
 }

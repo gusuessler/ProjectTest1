@@ -1,10 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject, ViewEncapsulation, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, ViewEncapsulation, ChangeDetectorRef, PLATFORM_ID, computed } from '@angular/core';
 import { CommonModule, isPlatformBrowser, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { MapComponent, MarkerComponent, PopupComponent, ControlComponent } from '@maplibre/ngx-maplibre-gl';
 import { MapService } from '../../map.service';
 import { ClassService } from '../../class.service';
+import { ThemeService } from '../../theme.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
@@ -14,6 +15,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { SchoolMapCardComponent } from './school-map-card.component';
 import { combineLatest } from 'rxjs';
 import { startWith, map } from 'rxjs/operators';
@@ -38,6 +40,7 @@ import { startWith, map } from 'rxjs/operators';
         MatNativeDateModule,
         MatIconModule,
         MatCheckboxModule,
+        MatSlideToggleModule,
         DatePipe
     ],
     template: `
@@ -63,12 +66,12 @@ import { startWith, map } from 'rxjs/operators';
                 </div>
 
                 <div class="toggle-filters">
-                    <mat-checkbox [(ngModel)]="showClasses" (change)="updateMapFeatures()">
+                    <mat-slide-toggle [(ngModel)]="showClasses" (change)="updateMapFeatures()" color="primary">
                         Show Classes
-                    </mat-checkbox>
-                    <mat-checkbox [(ngModel)]="showSchools" (change)="updateMapFeatures()">
+                    </mat-slide-toggle>
+                    <mat-slide-toggle [(ngModel)]="showSchools" (change)="updateMapFeatures()" color="warn">
                         Show Schools
-                    </mat-checkbox>
+                    </mat-slide-toggle>
                 </div>
             </div>
 
@@ -102,7 +105,7 @@ import { startWith, map } from 'rxjs/operators';
             </div>
 
             <mgl-map *ngIf="isLocationLoaded"
-              [mapStyle]="'https://api.maptiler.com/maps/streets/style.json?key=get_your_own_OpIi9ZULNHzrESv6T2vL'"
+              [mapStyle]="mapStyle()"
               [zoom]="[13]"
               [center]="center"
               [pitch]="[45]"
@@ -191,20 +194,21 @@ import { startWith, map } from 'rxjs/operators';
     /* Sidebar */
     .map-sidebar {
         width: 350px;
-        background: white;
+        background: var(--bg-color);
         box-shadow: 2px 0 10px rgba(0,0,0,0.1);
         z-index: 20;
         display: flex;
         flex-direction: column;
-        border-right: 1px solid #e0e0e0;
+        border-right: 1px solid var(--border-color);
+        color: var(--text-color);
     }
 
     .filters-section {
         padding: 20px;
-        background: #f8f9fa;
-        border-bottom: 1px solid #eee;
+        background: var(--header-bg);
+        border-bottom: 1px solid var(--border-color);
     }
-    .filters-section h3 { margin: 0 0 16px; font-size: 1.2rem; }
+    .filters-section h3 { margin: 0 0 16px; font-size: 1.2rem; color: var(--text-color); }
     
     .date-filters {
         display: flex;
@@ -216,14 +220,14 @@ import { startWith, map } from 'rxjs/operators';
         flex: 1;
         overflow-y: auto;
         padding: 16px;
-        background: #fafafa;
+        background: var(--bg-color);
     }
-    .results-list h4 { margin: 0 0 12px; color: #546e7a; font-size: 0.9rem; text-transform: uppercase; }
+    .results-list h4 { margin: 0 0 12px; color: var(--icon-color); font-size: 0.9rem; text-transform: uppercase; }
 
     .empty-results {
         text-align: center;
         padding: 40px 0;
-        color: #90a4ae;
+        color: var(--icon-color);
     }
 
     .class-result-card {
@@ -234,11 +238,14 @@ import { startWith, map } from 'rxjs/operators';
         cursor: pointer;
         transition: transform 0.2s, box-shadow 0.2s;
         border-left: 4px solid transparent;
+        background: var(--menu-bg);
+        color: var(--text-color);
     }
     .class-result-card:hover {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         border-left-color: #4CAF50;
+        background: var(--menu-hover-bg);
     }
 
     .class-time-badge {
@@ -257,9 +264,9 @@ import { startWith, map } from 'rxjs/operators';
     .class-time-badge .month { font-size: 0.75rem; text-transform: uppercase; }
 
     .class-info { flex: 1; }
-    .class-info h5 { margin: 0 0 4px; font-size: 1rem; color: #2c3e50; font-weight: 600; }
-    .class-info .time { font-size: 0.85rem; color: #546e7a; margin: 0 0 4px; }
-    .class-info .location { font-size: 0.8rem; color: #78909c; display: flex; align-items: center; gap: 4px; margin: 0; }
+    .class-info h5 { margin: 0 0 4px; font-size: 1rem; color: var(--text-color); font-weight: 600; }
+    .class-info .time { font-size: 0.85rem; color: var(--icon-color); margin: 0 0 4px; }
+    .class-info .location { font-size: 0.8rem; color: var(--icon-color); display: flex; align-items: center; gap: 4px; margin: 0; }
 
 
     /* Map Container */
@@ -282,15 +289,23 @@ import { startWith, map } from 'rxjs/operators';
 
     .toggle-filters {
         display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-top: 16px;
-        padding-top: 16px;
-        border-top: 1px solid #e0e0e0;
+        flex-direction: row;
+        gap: 16px;
+        margin-top: 8px; /* Closer to filter */
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color);
+        align-items: center;
+        flex-wrap: wrap;
     }
 
-    .toggle-filters mat-checkbox {
-        font-size: 0.95rem;
+    .toggle-filters mat-slide-toggle {
+        font-size: 0.9rem;
+        color: var(--text-color) !important;
+    }
+    
+    /* Ensure label color in dark mode */
+    .toggle-filters mat-slide-toggle label {
+        color: var(--text-color);
     }
 
     mgl-map { height: 100%; width: 100%; }
@@ -329,7 +344,8 @@ import { startWith, map } from 'rxjs/operators';
         left: 50%;
         transform: translateX(-50%) scale(0.8);
         width: 200px;
-        background: white;
+        background: var(--menu-bg);
+        color: var(--text-color);
         border-radius: 12px;
         box-shadow: 0 8px 24px rgba(0,0,0,0.2);
         padding: 12px;
@@ -381,7 +397,8 @@ import { startWith, map } from 'rxjs/operators';
         left: 50%;
         transform: translateX(-50%) scale(0.8); /* Start small */
         width: 220px;
-        background: white;
+        background: var(--menu-bg);
+        color: var(--text-color);
         border-radius: 16px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.25);
         overflow: hidden;
@@ -406,12 +423,12 @@ import { startWith, map } from 'rxjs/operators';
         margin: 0 0 4px 0;
         font-size: 14px;
         font-weight: 700;
-        color: #222;
+        color: var(--text-color);
     }
     .info .desc {
         margin: 0;
         font-size: 11px;
-        color: #666;
+        color: var(--icon-color);
         line-height: 1.3;
     }
     .tap-hint {
@@ -441,7 +458,7 @@ import { startWith, map } from 'rxjs/operators';
     
     @media (max-width: 768px) {
         .map-layout { flex-direction: column-reverse; }
-        .map-sidebar { width: 100%; height: 40%; border-right: none; border-top: 1px solid #e0e0e0; }
+        .map-sidebar { width: 100%; height: 40%; border-right: none; border-top: 1px solid var(--border-color); }
         .map-container { height: 60%; }
     }
     `],
@@ -449,11 +466,20 @@ import { startWith, map } from 'rxjs/operators';
     encapsulation: ViewEncapsulation.None
 })
 export class MapViewComponent implements OnInit {
+    private themeService = inject(ThemeService);
     private mapService = inject(MapService);
     private classService = inject(ClassService);
     private cdr = inject(ChangeDetectorRef);
     private platformId = inject(PLATFORM_ID);
     private router = inject(Router);
+
+    // Map Style switching
+    mapStyle = computed(() => {
+        const apiKey = 'get_your_own_OpIi9ZULNHzrESv6T2vL';
+        return this.themeService.isDarkMode()
+            ? `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${apiKey}`
+            : `https://api.maptiler.com/maps/streets/style.json?key=${apiKey}`;
+    });
 
     // Filter Controls
     startDateControl = new FormControl(new Date());

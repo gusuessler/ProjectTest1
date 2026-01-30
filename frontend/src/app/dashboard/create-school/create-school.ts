@@ -129,7 +129,7 @@ import { Observable, of } from 'rxjs';
       padding: 40px 20px;
       display: flex;
       justify-content: center;
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      background: var(--page-gradient);
       min-height: calc(100vh - 64px);
     }
     .create-card {
@@ -139,10 +139,16 @@ import { Observable, of } from 'rxjs';
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      background-color: var(--menu-bg);
+      color: var(--text-color);
     }
+    
+    /* Ensure action buttons (like Cancel) use theme text color */
+    button[mat-button] { color: var(--text-color); }
+
     .card-header-image {
         height: 120px;
-        background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+        background: var(--header-gradient);
         margin-bottom: -40px;
     }
     mat-card-header {
@@ -151,14 +157,14 @@ import { Observable, of } from 'rxjs';
         margin-bottom: 24px;
     }
     .header-content {
-        background: white;
+        background: var(--menu-bg);
         padding: 16px 24px;
         border-radius: 12px;
         box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         width: 100%;
     }
-    mat-card-title { font-size: 1.5rem; color: #2c3e50; margin-bottom: 8px; }
-    mat-card-subtitle { margin-bottom: 0; color: #7f8c8d; }
+    mat-card-title { font-size: 1.5rem; color: var(--text-color); margin-bottom: 8px; }
+    mat-card-subtitle { margin-bottom: 0; color: var(--icon-color); }
 
     mat-card-content { padding: 0 32px 32px; }
 
@@ -170,9 +176,9 @@ import { Observable, of } from 'rxjs';
     }
     .form-section h3 {
       margin-bottom: 20px;
-      color: #34495e;
+      color: var(--text-color);
       font-size: 1.1rem;
-      border-left: 4px solid #3f51b5;
+      border-left: 4px solid var(--icon-active);
       padding-left: 12px;
       font-weight: 500;
     }
@@ -186,54 +192,54 @@ import { Observable, of } from 'rxjs';
     @media (max-width: 600px) { .media-grid { grid-template-columns: 1fr; } }
 
     .file-upload-container {
-      border: 2px dashed #e0e0e0;
+      border: 2px dashed var(--border-color);
       border-radius: 12px;
       padding: 30px;
       text-align: center;
       cursor: pointer;
       transition: all 0.3s ease;
-      background: #fafafa;
+      background: var(--menu-bg);
     }
     .file-upload-container:hover {
-      background-color: #f0f4ff;
-      border-color: #3f51b5;
+      background-color: var(--menu-hover-bg);
+      border-color: var(--icon-active);
       transform: translateY(-2px);
     }
     .file-upload-container.has-file {
         border-style: solid;
         border-color: #4caf50;
-        background-color: #e8f5e9;
+        background-color: rgba(76, 175, 80, 0.1);
     }
     .file-label {
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
-      color: #7f8c8d;
+      color: var(--icon-color);
     }
-    .file-label mat-icon { font-size: 40px; width: 40px; height: 40px; margin-bottom: 12px; color: #95a5a6; }
+    .file-label mat-icon { font-size: 40px; width: 40px; height: 40px; margin-bottom: 12px; color: var(--icon-color); }
     .has-file .file-label mat-icon { color: #4caf50; }
-    .file-name { font-weight: 500; color: #2c3e50; word-break: break-all; }
+    .file-name { font-weight: 500; color: var(--text-color); word-break: break-all; }
 
     .selected-address-card {
         display: flex;
         align-items: center;
         gap: 16px;
-        background: #e3f2fd;
+        background: var(--menu-hover-bg);
         padding: 12px 16px;
         border-radius: 8px;
         margin-top: -10px; /* Pull up closer to search */
-        border: 1px solid #bbdefb;
+        border: 1px solid var(--border-color);
     }
-    .selected-address-card mat-icon { color: #1976d2; }
+    .selected-address-card mat-icon { color: var(--icon-active); }
     .address-details { flex: 1; display: flex; flex-direction: column; }
-    .address-details .label { font-size: 0.75rem; color: #546e7a; text-transform: uppercase; }
-    .address-details .value { font-weight: 500; color: #0d47a1; }
+    .address-details .label { font-size: 0.75rem; color: var(--icon-color); text-transform: uppercase; }
+    .address-details .value { font-weight: 500; color: var(--icon-active); }
     
     mat-card-actions { 
         padding: 16px 24px; 
-        background: #f8f9fa;
-        border-top: 1px solid #eee;
+        background: var(--menu-bg);
+        border-top: 1px solid var(--border-color);
     }
     
     .spinning {

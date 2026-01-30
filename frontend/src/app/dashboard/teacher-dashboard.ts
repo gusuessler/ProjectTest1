@@ -96,25 +96,26 @@ import { Router } from '@angular/router';
     }
     
     .class-avatar {
-        background-color: #e3f2fd;
+        background-color: var(--menu-hover-bg);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #1565c0;
+        color: var(--icon-active);
         border-radius: 50%;
+        border: 1px solid var(--border-color);
     }
     .class-avatar.past {
-        background-color: #f5f5f5;
-        color: #9e9e9e;
+        background-color: var(--menu-bg);
+        color: var(--icon-color);
     }
     .past-card {
         opacity: 0.8;
-        background-color: #fafafa;
+        background-color: var(--menu-hover-bg);
     }
 
     .description {
         margin-top: 12px;
-        color: #546e7a;
+        color: var(--text-color);
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -122,7 +123,7 @@ import { Router } from '@angular/router';
     }
     .meta-info {
         margin-top: 8px;
-        color: #78909c;
+        color: var(--icon-color);
         display: flex;
         gap: 12px;
         font-size: 0.9rem;
@@ -132,16 +133,16 @@ import { Router } from '@angular/router';
         grid-column: 1 / -1;
         text-align: center;
         padding: 40px;
-        color: #90a4ae;
-        background: #fcfcfc;
+        color: var(--icon-color);
+        background: var(--menu-bg);
         border-radius: 8px;
-        border: 2px dashed #eceff1;
+        border: 2px dashed var(--border-color);
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 10px;
     }
-    .empty-state mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: 0.5; }
+    .empty-state mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: 0.5; color: var(--icon-color); }
   `]
 })
 export class TeacherDashboard implements OnInit {
