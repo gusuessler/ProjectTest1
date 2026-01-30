@@ -42,10 +42,49 @@ public class YogaClassController {
         return yogaClassRepository.findByInstructorUsername(username);
     }
 
+    @GetMapping("/participant/{username}")
+    public List<YogaClass> getClassesByParticipant(@PathVariable String username) {
+        return yogaClassRepository.findByParticipantsUsername(username);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<YogaClass> getClassById(@PathVariable Long id) {
         return yogaClassRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{id}/join")
+    public ResponseEntity<?> joinClass(@PathVariable Long id, @RequestParam String username) {
+        YogaClass yogaClass = yogaClassRepository.findById(id).orElse(null);
+        if (yogaClass == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        User user = userRepository.findById(username).orElse(null);
+        if (user == null) {
+            return ResponseEntity.badRequest().body("User not found");
+        }
+
+        yogaClass.getParticipants().add(user);
+        yogaClassRepository.save(yogaClass);
+        return ResponseEntity.ok().body("Successfully joined class");
+    }
+
+    @PostMapping("/{id}/leave")
+    public ResponseEntity<?> leaveClass(@PathVariable Long id, @RequestParam String username) {
+        YogaClass yogaClass = yogaClassRepository.findById(id).orElse(null);
+        if (yogaClass == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        User user = userRepository.findById(username).orElse(null);
+        if (user == null) {
+            return ResponseEntity.badRequest().body("User not found");
+        }
+
+        yogaClass.getParticipants().remove(user);
+        yogaClassRepository.save(yogaClass);
+        return ResponseEntity.ok().body("Successfully left class");
     }
 }

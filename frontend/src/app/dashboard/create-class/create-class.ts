@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { ClassService } from '../../class.service';
 import { SchoolService } from '../../school.service';
 import { AuthService } from '../../auth.service';
+import { DataRefreshService } from '../../data-refresh.service';
 import { GeocodingService, GeocodingResult } from '../../geocoding.service';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
@@ -202,6 +203,7 @@ export class CreateClassComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private geocodingService = inject(GeocodingService);
+  private refreshService = inject(DataRefreshService);
 
   schools: any[] = [];
   selectedFileName: string | null = null;
@@ -297,6 +299,9 @@ export class CreateClassComponent implements OnInit {
       if (username) {
         this.classService.createClass(payload, username).subscribe({
           next: () => {
+            // Trigger dashboard refresh
+            this.refreshService.triggerClassesRefresh();
+            // Navigate to dashboard
             this.router.navigate(['/dashboard']);
           },
           error: (err) => {

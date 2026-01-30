@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { SchoolService } from '../school.service';
@@ -9,10 +9,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
     selector: 'app-school-profile',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommonModule,
         MatCardModule,
@@ -410,6 +413,7 @@ export class SchoolProfileComponent implements OnInit {
     private route = inject(ActivatedRoute);
     private schoolService = inject(SchoolService);
     private classService = inject(ClassService);
+    private cdr = inject(ChangeDetectorRef);
 
     school: any = null;
     classes: any[] = [];
@@ -428,28 +432,37 @@ export class SchoolProfileComponent implements OnInit {
     loadSchool(id: number) {
         this.loading = true;
         this.error = false;
+
+        // Load school first to get instructor username
         this.schoolService.getSchoolById(id).subscribe({
-            next: (data) => {
-                this.school = data;
-                this.loading = false;
-                if (this.school.instructorUsername) {
-                    this.loadClasses(this.school.instructorUsername);
+            next: (schoolData) => {
+                this.school = schoolData;
+
+                // If we have an instructor, load their classes in parallel
+                if (schoolData.instructorUsername) {
+                    this.classService.getInstructorClasses(schoolData.instructorUsername).pipe(
+                        catchError(err => {
+                            console.error("Error loading classes", err);
+                            return of([]);
+                        })
+                    ).subscribe({
+                        next: (classData) => {
+                            this.classes = classData;
+                            this.loading = false;
+                            this.cdr.markForCheck();
+                        }
+                    });
+                } else {
+                    this.loading = false;
+                    this.cdr.markForCheck();
                 }
             },
             error: (err) => {
                 console.error("Error loading school", err);
                 this.loading = false;
                 this.error = true;
+                this.cdr.markForCheck();
             }
-        });
-    }
-
-    loadClasses(username: string) {
-        this.classService.getInstructorClasses(username).subscribe({
-            next: (data) => {
-                this.classes = data;
-            },
-            error: (err) => console.error("Error loading classes", err)
         });
     }
 

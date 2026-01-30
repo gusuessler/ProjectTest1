@@ -32,6 +32,10 @@ public class YogaClass {
 
     private boolean inviteOnly = false; // Default to open
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "class_participants", joinColumns = @JoinColumn(name = "class_id"), inverseJoinColumns = @JoinColumn(name = "user_username"))
+    private java.util.Set<User> participants = new java.util.HashSet<>();
+
     public YogaClass() {
     }
 
@@ -113,5 +117,13 @@ public class YogaClass {
 
     public void setInviteOnly(boolean inviteOnly) {
         this.inviteOnly = inviteOnly;
+    }
+
+    public java.util.Set<User> getParticipants() {
+        return participants;
+    }
+
+    public void setParticipants(java.util.Set<User> participants) {
+        this.participants = participants;
     }
 }

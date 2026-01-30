@@ -38,9 +38,26 @@
                 </div>
 
                 <div class="action-sidebar">
-                    <button mat-raised-button color="primary" class="join-btn">
-                        Join Class
+                    <div class="participant-info" *ngIf="classDetails.participants">
+                        <mat-icon>people</mat-icon>
+                        <span>{{ classDetails.participants.length }} participant{{ classDetails.participants.length !==
+                            1 ? 's' : '' }}</span>
+                    </div>
+
+                    <button mat-raised-button color="primary" class="join-btn" *ngIf="!isParticipant"
+                        [disabled]="isJoining" (click)="joinClass()">
+                        <mat-icon *ngIf="!isJoining">add</mat-icon>
+                        <mat-spinner *ngIf="isJoining" diameter="20"></mat-spinner>
+                        {{ isJoining ? 'Joining...' : 'Join Class' }}
                     </button>
+
+                    <button mat-raised-button color="warn" class="leave-btn" *ngIf="isParticipant"
+                        [disabled]="isJoining" (click)="leaveClass()">
+                        <mat-icon *ngIf="!isJoining">remove</mat-icon>
+                        <mat-spinner *ngIf="isJoining" diameter="20"></mat-spinner>
+                        {{ isJoining ? 'Leaving...' : 'Leave Class' }}
+                    </button>
+
                     <button mat-stroked-button (click)="goBack()">
                         Back to Dashboard
                     </button>

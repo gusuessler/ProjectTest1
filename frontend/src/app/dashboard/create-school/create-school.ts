@@ -10,6 +10,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { Router } from '@angular/router';
 import { SchoolService } from '../../school.service';
 import { AuthService } from '../../auth.service';
+import { DataRefreshService } from '../../data-refresh.service';
 import { GeocodingService, GeocodingResult } from '../../geocoding.service';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
@@ -249,6 +250,7 @@ export class CreateSchoolComponent implements OnInit {
   private schoolService: SchoolService = inject(SchoolService);
   private authService: AuthService = inject(AuthService);
   private geocodingService = inject(GeocodingService);
+  private refreshService = inject(DataRefreshService);
 
   school = {
     name: '',
@@ -325,6 +327,9 @@ export class CreateSchoolComponent implements OnInit {
         this.schoolService.createSchool(schoolData, username).subscribe({
           next: () => {
             this.isSaving = false;
+            // Trigger dashboard refresh
+            this.refreshService.triggerSchoolsRefresh();
+            // Navigate to dashboard
             this.router.navigate(['/dashboard']);
           },
           error: (err) => {

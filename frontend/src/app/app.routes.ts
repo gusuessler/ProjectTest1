@@ -10,6 +10,7 @@ import { MapComponent } from './map/map';
 import { authGuard } from './auth.guard';
 import { CreateSchoolComponent } from './dashboard/create-school/create-school';
 import { CreateClassComponent } from './dashboard/create-class/create-class';
+import { SchoolProfileComponent } from './school-profile/school-profile.component';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
@@ -22,7 +23,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: DashboardOverview },
       { path: 'profile/:username', component: Profile },
-      { path: 'school/:id', loadComponent: () => import('./school-profile/school-profile.component').then(m => m.SchoolProfileComponent) },
+      { path: 'school/:id', component: SchoolProfileComponent },
       { path: 'class/:id', component: ClassDetail },
       { path: 'map', loadComponent: () => import('./features/map/map-view.component').then(m => m.MapViewComponent) },
       { path: 'create-school', component: CreateSchoolComponent },

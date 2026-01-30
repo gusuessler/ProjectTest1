@@ -27,29 +27,37 @@
         </mat-menu>
     </ng-container>
 
-    <!-- My Classes Menu (Teacher Only) -->
-    <ng-container *ngIf="authService.userRole() === 'TEACHER'">
-        <button mat-button [matMenuTriggerFor]="classMenu" #classTrigger="matMenuTrigger" style="margin-left: 12px;"
-            (mouseenter)="!classTrigger.menuOpen && classTrigger.openMenu(); classMenuEnter()"
-            (mouseleave)="classMenuLeave(classTrigger)" class="school-menu-btn">
-            <span>My Classes</span>
-            <mat-icon>keyboard_arrow_down</mat-icon>
-        </button>
-        <mat-menu #classMenu="matMenu" class="custom-user-menu" panelClass="custom-user-menu" [hasBackdrop]="false">
-            <div (mouseenter)="classMenuEnter()" (mouseleave)="classMenuLeave(classTrigger)"
-                style="padding-top: 4px; padding-bottom: 4px;">
-                <button mat-menu-item routerLink="/dashboard">
-                    <mat-icon>dashboard</mat-icon>
-                    <span>Overview</span>
-                </button>
-                <mat-divider></mat-divider>
+    <!-- My Classes Menu (All Users) -->
+    <button mat-button [matMenuTriggerFor]="classMenu" #classTrigger="matMenuTrigger" style="margin-left: 12px;"
+        (mouseenter)="!classTrigger.menuOpen && classTrigger.openMenu(); classMenuEnter()"
+        (mouseleave)="classMenuLeave(classTrigger)" class="school-menu-btn">
+        <span>My Classes</span>
+        <mat-icon>keyboard_arrow_down</mat-icon>
+    </button>
+    <mat-menu #classMenu="matMenu" class="custom-user-menu" panelClass="custom-user-menu" [hasBackdrop]="false">
+        <div (mouseenter)="classMenuEnter()" (mouseleave)="classMenuLeave(classTrigger)"
+            style="padding-top: 4px; padding-bottom: 4px;">
+            <button mat-menu-item *ngFor="let yogaClass of myClasses" [routerLink]="['/dashboard/class', yogaClass.id]">
+                <mat-icon>event</mat-icon>
+                <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                    <span style="font-weight: 500;">{{ yogaClass.title }}</span>
+                    <span style="font-size: 0.85rem; color: #666;">{{ yogaClass.startTime | date:'MMM d, h:mm a'
+                        }}</span>
+                </div>
+            </button>
+            <div *ngIf="myClasses.length === 0" style="padding: 8px 16px; color: #666; font-size: 0.9rem;">
+                No upcoming classes
+            </div>
+            <!-- Only show Create Class for teachers -->
+            <ng-container *ngIf="authService.userRole() === 'TEACHER'">
+                <mat-divider *ngIf="myClasses.length > 0"></mat-divider>
                 <button mat-menu-item routerLink="/dashboard/create-class">
                     <mat-icon>add_circle_outline</mat-icon>
                     <span>Create Class</span>
                 </button>
-            </div>
-        </mat-menu>
-    </ng-container>
+            </ng-container>
+        </div>
+    </mat-menu>
 
     <span class="spacer"></span>
 
