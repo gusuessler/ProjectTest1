@@ -27,6 +27,30 @@
         </mat-menu>
     </ng-container>
 
+    <!-- My Classes Menu (Teacher Only) -->
+    <ng-container *ngIf="authService.userRole() === 'TEACHER'">
+        <button mat-button [matMenuTriggerFor]="classMenu" #classTrigger="matMenuTrigger" style="margin-left: 12px;"
+            (mouseenter)="!classTrigger.menuOpen && classTrigger.openMenu(); classMenuEnter()"
+            (mouseleave)="classMenuLeave(classTrigger)" class="school-menu-btn">
+            <span>My Classes</span>
+            <mat-icon>keyboard_arrow_down</mat-icon>
+        </button>
+        <mat-menu #classMenu="matMenu" class="custom-user-menu" panelClass="custom-user-menu" [hasBackdrop]="false">
+            <div (mouseenter)="classMenuEnter()" (mouseleave)="classMenuLeave(classTrigger)"
+                style="padding-top: 4px; padding-bottom: 4px;">
+                <button mat-menu-item routerLink="/dashboard">
+                    <mat-icon>dashboard</mat-icon>
+                    <span>Overview</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item routerLink="/dashboard/create-class">
+                    <mat-icon>add_circle_outline</mat-icon>
+                    <span>Create Class</span>
+                </button>
+            </div>
+        </mat-menu>
+    </ng-container>
+
     <span class="spacer"></span>
 
     <button mat-button routerLink="/dashboard/map" class="map-btn">Map</button>

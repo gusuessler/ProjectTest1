@@ -7,25 +7,30 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { Router } from '@angular/router';
 import { ClassService } from '../../class.service';
 import { SchoolService } from '../../school.service';
 import { AuthService } from '../../auth.service';
+import { GeocodingService, GeocodingResult } from '../../geocoding.service';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 
 @Component({
-    selector: 'app-create-class',
-    standalone: true,
-    imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        MatButtonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatCardModule,
-        MatIconModule
-    ],
-    template: `
+  selector: 'app-create-class',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatCardModule,
+    MatIconModule,
+    MatAutocompleteModule
+  ],
+  template: `
     <div class="create-page-container">
       <mat-card class="create-card">
         <mat-card-header>
@@ -63,7 +68,7 @@ import { AuthService } from '../../auth.service';
 
             <div class="form-section">
               <h3>Location & Venue</h3>
-              <p class="section-hint">Select a school you are registered with, or define a custom location.</p>
+              <p class="section-hint">Select a school you are registered with, or search for a custom location.</p>
               
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Host School</mat-label>
@@ -75,10 +80,20 @@ import { AuthService } from '../../auth.service';
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="full-width">
+              <mat-form-field appearance="outline" class="full-width search-field">
                 <mat-label>Address / Location Note</mat-label>
-                <input matInput formControlName="location" placeholder="e.g. Room 3B, or 'The Park'">
+                <input matInput formControlName="location" [matAutocomplete]="auto" placeholder="Start typing address...">
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onAddressSelected($event)">
+                    <mat-option *ngFor="let option of filteredAddresses | async" [value]="option">
+                        {{ option.display_name }}
+                    </mat-option>
+                </mat-autocomplete>
+                <mat-icon matSuffix>search</mat-icon>
               </mat-form-field>
+
+              <!-- Hidden inputs for logic, but visible for debugging if needed (or just relied on internal form state) -->
+              <!-- We'll just rely on form state -->
+
             </div>
 
             <div class="form-section">
@@ -95,6 +110,24 @@ import { AuthService } from '../../auth.service';
               </div>
             </div>
 
+            <div class="form-section">
+                <h3>Visibility</h3>
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Who can join?</mat-label>
+                    <mat-select formControlName="inviteOnly">
+                        <mat-option [value]="false">
+                            <mat-icon class="option-icon">public</mat-icon> Open to Everyone
+                        </mat-option>
+                        <mat-option [value]="true">
+                            <mat-icon class="option-icon">lock</mat-icon> Invite Only
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+                <p class="section-hint" *ngIf="classForm.get('inviteOnly')?.value">
+                    <mat-icon inline>info</mat-icon> This class will not appear in public search results. You must share the link with students directly.
+                </p>
+            </div>
+
           </form>
         </mat-card-content>
 
@@ -105,7 +138,7 @@ import { AuthService } from '../../auth.service';
       </mat-card>
     </div>
   `,
-    styles: [`
+  styles: [`
     .create-page-container {
       padding: 40px;
       display: flex;
@@ -163,78 +196,115 @@ import { AuthService } from '../../auth.service';
   `]
 })
 export class CreateClassComponent implements OnInit {
-    private fb = inject(FormBuilder);
-    private classService = inject(ClassService);
-    private schoolService = inject(SchoolService);
-    private authService = inject(AuthService);
-    private router = inject(Router);
+  private fb = inject(FormBuilder);
+  private classService = inject(ClassService);
+  private schoolService = inject(SchoolService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private geocodingService = inject(GeocodingService);
 
-    schools: any[] = [];
-    selectedFileName: string | null = null;
+  schools: any[] = [];
+  selectedFileName: string | null = null;
+  filteredAddresses: Observable<GeocodingResult[]> | undefined;
 
-    classForm = this.fb.group({
-        title: ['', Validators.required],
-        description: [''],
-        startTime: ['', Validators.required],
-        durationMinutes: [60, [Validators.required, Validators.min(15)]],
-        schoolId: [null],
-        location: ['']
-    });
+  classForm = this.fb.group({
+    title: ['', Validators.required],
+    description: [''],
+    startTime: ['', Validators.required],
+    durationMinutes: [60, [Validators.required, Validators.min(15)]],
+    schoolId: [null],
+    location: [''],
+    latitude: [null],
+    longitude: [null],
+    inviteOnly: [false]
+  });
 
-    ngOnInit() {
-        const username = this.authService.username();
-        if (username) {
-            this.schoolService.getSchoolsByInstructor(username).subscribe({
-                next: (data) => this.schools = data,
-                error: (err) => console.error('Failed to load schools', err)
-            });
+  ngOnInit() {
+    const username = this.authService.username();
+    if (username) {
+      this.schoolService.getSchoolsByInstructor(username).subscribe({
+        next: (data) => this.schools = data,
+        error: (err) => console.error('Failed to load schools', err)
+      });
+    }
+
+    this.filteredAddresses = this.classForm.get('location')!.valueChanges.pipe(
+      debounceTime(400),
+      distinctUntilChanged(),
+      switchMap(value => {
+        if (typeof value === 'string' && value.length > 3) {
+          return this.geocodingService.searchAddress(value);
         }
+        return of([]);
+      })
+    );
+  }
+
+  onAddressSelected(event: any) {
+    const result: GeocodingResult = event.option.value;
+    this.classForm.patchValue({
+      location: result.display_name,
+      latitude: parseFloat(result.lat) as any,
+      longitude: parseFloat(result.lon) as any
+    }, { emitEvent: false });
+  }
+
+  onSchoolSelected(event: any) {
+    const schoolId = event.value;
+    if (schoolId) {
+      const school = this.schools.find(s => s.id === schoolId);
+      if (school) {
+        this.classForm.patchValue({
+          location: school.address,
+          latitude: school.latitude,
+          longitude: school.longitude
+        });
+      }
     }
+  }
 
-    onSchoolSelected(event: any) {
-        const schoolId = event.value;
-        if (schoolId) {
-            const school = this.schools.find(s => s.id === schoolId);
-            if (school) {
-                // Pre-fill location if user wants (optional logic, keeping simple for now)
-                this.classForm.patchValue({ location: school.address });
-            }
-        }
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedFileName = file.name;
     }
+  }
 
-    onFileSelected(event: any) {
-        const file = event.target.files[0];
-        if (file) {
-            this.selectedFileName = file.name;
-        }
+  cancel() {
+    this.router.navigate(['/dashboard']);
+  }
+
+  onSubmit() {
+    if (this.classForm.valid) {
+      const formValue = this.classForm.value;
+      const username = this.authService.username();
+
+      // Format Start Time
+      if (formValue.startTime && formValue.startTime.length === 16) {
+        const anyFormValue = formValue as any;
+        anyFormValue.startTime = anyFormValue.startTime + ':00';
+      }
+
+      // Map frontend form to backend model
+      // Backend expects 'locationName', form has 'location'
+      // However, the Service likely sends it as 'location' unless we change it.
+      // Let's create the proper payload.
+      const payload = {
+        ...formValue,
+        locationName: formValue.location
+      };
+
+      if (username) {
+        this.classService.createClass(payload, username).subscribe({
+          next: () => {
+            this.router.navigate(['/dashboard']);
+          },
+          error: (err) => {
+            console.error('Failed to create class', err);
+            alert('Error creating class: ' + (err.error || err.message));
+          }
+        });
+      }
     }
-
-    cancel() {
-        this.router.navigate(['/dashboard']);
-    }
-
-    onSubmit() {
-        if (this.classForm.valid) {
-            const formValue = this.classForm.value;
-            const username = this.authService.username();
-
-            // Format Start Time
-            if (formValue.startTime && formValue.startTime.length === 16) {
-                const anyFormValue = formValue as any;
-                anyFormValue.startTime = anyFormValue.startTime + ':00';
-            }
-
-            if (username) {
-                this.classService.createClass(formValue, username).subscribe({
-                    next: () => {
-                        this.router.navigate(['/dashboard']);
-                    },
-                    error: (err) => {
-                        console.error('Failed to create class', err);
-                        alert('Error creating class: ' + (err.error || err.message));
-                    }
-                });
-            }
-        }
-    }
+  }
 }

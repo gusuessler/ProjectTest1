@@ -86,4 +86,15 @@ export class Dashboard implements OnInit {
       trigger.closeMenu();
     }, 400);
   }
+
+  // Hover logic for Classes Menu
+  classTimeout: any;
+  classMenuEnter() {
+    if (this.classTimeout) clearTimeout(this.classTimeout);
+  }
+  classMenuLeave(trigger: any) {
+    this.classTimeout = setTimeout(() => {
+      trigger.closeMenu();
+    }, 400);
+  }
 }

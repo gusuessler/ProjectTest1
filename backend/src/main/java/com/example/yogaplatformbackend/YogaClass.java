@@ -30,6 +30,8 @@ public class YogaClass {
     private Double longitude;
     private String locationName; // E.g. "Central Park" or "Yuj Main Studio"
 
+    private boolean inviteOnly = false; // Default to open
+
     public YogaClass() {
     }
 
@@ -103,5 +105,13 @@ public class YogaClass {
 
     public void setLocationName(String locationName) {
         this.locationName = locationName;
+    }
+
+    public boolean isInviteOnly() {
+        return inviteOnly;
+    }
+
+    public void setInviteOnly(boolean inviteOnly) {
+        this.inviteOnly = inviteOnly;
     }
 }
