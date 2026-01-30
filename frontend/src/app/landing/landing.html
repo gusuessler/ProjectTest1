@@ -1,0 +1,40 @@
+<div class="landing-container">
+    <div class="hero-section">
+        <a routerLink="/" class="logo-stack">
+            <img src="assets/logoTriad.png" alt="Yuj Triad" class="hero-logo-triad">
+            <img src="assets/logoYujNameBlack.png" alt="Yuj Academy" class="hero-logo-name">
+        </a>
+        <p class="tagline">Find your center. Choose your path.</p>
+    </div>
+
+    <div class="cards-container">
+        <!-- Student -->
+        <a [routerLink]="['/register']" [queryParams]="{role: 'STUDENT'}" class="role-card student-card">
+            <div class="card-content">
+                <h3>Student</h3>
+                <p>Start your journey</p>
+            </div>
+        </a>
+
+        <!-- Teacher -->
+        <a [routerLink]="['/register']" [queryParams]="{role: 'TEACHER'}" class="role-card teacher-card">
+            <div class="card-content">
+                <h3>Teacher</h3>
+                <p>Guide others</p>
+            </div>
+        </a>
+
+        <!-- Practitioner -->
+        <a [routerLink]="['/register']" [queryParams]="{role: 'PRACTITIONER'}" class="role-card practitioner-card">
+            <div class="card-content">
+                <h3>Practitioner</h3>
+                <p>Deepen practice</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="login-action">
+        <span>Already a member?</span>
+        <a mat-button color="primary" routerLink="/login">Log In</a>
+    </div>
+</div>

@@ -2,11 +2,32 @@ import { Routes } from '@angular/router';
 import { Register } from './register/register';
 import { Login } from './login/login';
 import { Dashboard } from './dashboard/dashboard';
+import { DashboardOverview } from './dashboard/overview/dashboard-overview';
+import { LandingComponent } from './landing/landing';
+import { Profile } from './profile/profile';
+import { ClassDetail } from './class-detail/class-detail';
+import { MapComponent } from './map/map';
 import { authGuard } from './auth.guard';
+import { CreateSchoolComponent } from './dashboard/create-school/create-school';
+import { CreateClassComponent } from './dashboard/create-class/create-class';
 
 export const routes: Routes = [
-  { path: '', component: Dashboard, canActivate: [authGuard] }, // default route
+  { path: '', component: LandingComponent },
   { path: 'register', component: Register },
   { path: 'login', component: Login },
-  { path: 'dashboard', component: Dashboard, canActivate: [authGuard] }
+  {
+    path: 'dashboard',
+    component: Dashboard,
+    canActivate: [authGuard],
+    children: [
+      { path: '', component: DashboardOverview },
+      { path: 'profile/:username', component: Profile },
+      { path: 'school/:id', loadComponent: () => import('./school-profile/school-profile.component').then(m => m.SchoolProfileComponent) },
+      { path: 'class/:id', component: ClassDetail },
+      { path: 'map', loadComponent: () => import('./features/map/map-view.component').then(m => m.MapViewComponent) },
+      { path: 'create-school', component: CreateSchoolComponent },
+      { path: 'create-class', component: CreateClassComponent }
+    ]
+  },
+  { path: '**', redirectTo: '' }
 ];

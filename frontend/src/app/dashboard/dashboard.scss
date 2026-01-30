@@ -1,15 +1,146 @@
-.spacer {
-    flex: 1 1 auto;
+.app-toolbar {
+    background-color: #f5f5f5;
+    /* Light grey */
+    color: #000;
+    /* Dark text for things like buttons */
+    border-bottom: 1px solid #e0e0e0;
+
+    .user-profile-section {
+        display: flex;
+        align-items: center;
+        margin-left: 8px;
+
+        .profile-trigger {
+            padding: 0;
+            min-width: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            background: #fff;
+
+            &:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            }
+
+            .profile-avatar {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                pointer-events: none;
+                /* Prevent hover flicker */
+            }
+        }
+    }
+
+
+
+
+
+    .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+
+        .toolbar-logo-triad {
+            height: 40px;
+            width: auto;
+        }
+
+        .toolbar-logo-name {
+            height: 28px;
+            /* Adjusted size */
+            width: auto;
+        }
+    }
+
+    .school-menu-btn,
+    .map-btn {
+        margin-left: 20px;
+        font-weight: 500;
+        font-size: 1rem;
+        padding: 0 16px;
+        height: 48px;
+        border: 1px solid #e0e0e0;
+        /* Slight border */
+        border-radius: 8px;
+        /* Rounded corners */
+        background: white;
+        /* Ensure background is explicit */
+
+        ::ng-deep .mdc-button__label {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            flex-direction: row;
+        }
+
+        /* Force text to be first */
+        span {
+            order: 1;
+            margin-right: 8px;
+            pointer-events: none;
+            /* Prevent hover flicker */
+        }
+
+        /* Force icon to be last */
+        mat-icon {
+            order: 2;
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #757575;
+            margin: 0;
+            pointer-events: none;
+            /* Prevent hover flicker */
+        }
+
+        &:hover {
+            background-color: #fafafa;
+            border-color: #bdbdbd;
+        }
+    }
+
+    .map-btn {
+        /* Specific overrides for map button if needed, e.g. no icon gap logic */
+        display: inline-flex;
+        /* Ensure it behaves like a button */
+        justify-content: center;
+    }
+
+    .spacer {
+        flex: 1 1 auto;
+    }
 }
 
 .dashboard-content {
-    padding: 20px;
-    display: flex;
-    justify-content: center;
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    display: block;
+    width: 100%;
 }
 
-.welcome-card {
-    width: 100%;
-    max-width: 800px;
-    margin-top: 20px;
+// Global font enforcement for dashboard components
+:host {
+    font-family: 'Outfit', sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+button,
+span,
+div,
+h1,
+h2,
+h3,
+p {
+    font-family: 'Outfit', sans-serif !important;
 }

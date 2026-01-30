@@ -1,0 +1,240 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
+import { ClassService } from '../../class.service';
+import { SchoolService } from '../../school.service';
+import { AuthService } from '../../auth.service';
+
+@Component({
+    selector: 'app-create-class',
+    standalone: true,
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        MatButtonModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatCardModule,
+        MatIconModule
+    ],
+    template: `
+    <div class="create-page-container">
+      <mat-card class="create-card">
+        <mat-card-header>
+          <mat-card-title>Create New Class</mat-card-title>
+          <mat-card-subtitle>Share your practice with the world</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="classForm" class="create-form">
+            
+            <div class="form-section">
+              <h3>Class Details</h3>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Class Title</mat-label>
+                <input matInput formControlName="title" placeholder="e.g. Sunset Vinyasa Flow">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="3" placeholder="Describe the flow, intensity, and focus..."></textarea>
+              </mat-form-field>
+              
+              <div class="row">
+                 <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>Start Time</mat-label>
+                    <input matInput type="datetime-local" formControlName="startTime">
+                 </mat-form-field>
+
+                 <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>Duration (min)</mat-label>
+                    <input matInput type="number" formControlName="durationMinutes">
+                 </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Location & Venue</h3>
+              <p class="section-hint">Select a school you are registered with, or define a custom location.</p>
+              
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Host School</mat-label>
+                <mat-select formControlName="schoolId" (selectionChange)="onSchoolSelected($event)">
+                  <mat-option [value]="null">-- Custom Location --</mat-option>
+                  <mat-option *ngFor="let school of schools" [value]="school.id">
+                    {{ school.name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Address / Location Note</mat-label>
+                <input matInput formControlName="location" placeholder="e.g. Room 3B, or 'The Park'">
+              </mat-form-field>
+            </div>
+
+            <div class="form-section">
+              <h3>Media</h3>
+               <div class="file-upload-container">
+                <label class="file-label">
+                  <mat-icon>add_photo_alternate</mat-icon>
+                  <span>Upload Class Image</span>
+                  <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+                </label>
+                <div *ngIf="selectedFileName" class="selected-file">
+                   Selected: {{ selectedFileName }}
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+            <button mat-button (click)="cancel()">Cancel</button>
+            <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="classForm.invalid">Publish Class</button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  `,
+    styles: [`
+    .create-page-container {
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      background-color: #f8f9fa;
+      min-height: calc(100vh - 64px);
+    }
+    .create-card {
+      width: 100%;
+      max-width: 800px;
+      padding: 24px;
+    }
+    .create-form {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 24px;
+    }
+    .form-section h3 {
+      margin-bottom: 16px;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+    .section-hint {
+        color: #666;
+        margin-bottom: 16px;
+        font-size: 0.9em;
+    }
+    .full-width { width: 100%; }
+    .row { display: flex; gap: 16px; }
+    .half-width { flex: 1; }
+
+    .file-upload-container {
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .file-upload-container:hover {
+      background-color: #fafafa;
+      border-color: #3f51b5;
+    }
+    .file-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      color: #666;
+    }
+    .file-label mat-icon { font-size: 32px; width: 32px; height: 32px; margin-bottom: 8px; }
+    .selected-file { margin-top: 8px; font-size: 0.9em; color: #3f51b5; }
+  `]
+})
+export class CreateClassComponent implements OnInit {
+    private fb = inject(FormBuilder);
+    private classService = inject(ClassService);
+    private schoolService = inject(SchoolService);
+    private authService = inject(AuthService);
+    private router = inject(Router);
+
+    schools: any[] = [];
+    selectedFileName: string | null = null;
+
+    classForm = this.fb.group({
+        title: ['', Validators.required],
+        description: [''],
+        startTime: ['', Validators.required],
+        durationMinutes: [60, [Validators.required, Validators.min(15)]],
+        schoolId: [null],
+        location: ['']
+    });
+
+    ngOnInit() {
+        const username = this.authService.username();
+        if (username) {
+            this.schoolService.getSchoolsByInstructor(username).subscribe({
+                next: (data) => this.schools = data,
+                error: (err) => console.error('Failed to load schools', err)
+            });
+        }
+    }
+
+    onSchoolSelected(event: any) {
+        const schoolId = event.value;
+        if (schoolId) {
+            const school = this.schools.find(s => s.id === schoolId);
+            if (school) {
+                // Pre-fill location if user wants (optional logic, keeping simple for now)
+                this.classForm.patchValue({ location: school.address });
+            }
+        }
+    }
+
+    onFileSelected(event: any) {
+        const file = event.target.files[0];
+        if (file) {
+            this.selectedFileName = file.name;
+        }
+    }
+
+    cancel() {
+        this.router.navigate(['/dashboard']);
+    }
+
+    onSubmit() {
+        if (this.classForm.valid) {
+            const formValue = this.classForm.value;
+            const username = this.authService.username();
+
+            // Format Start Time
+            if (formValue.startTime && formValue.startTime.length === 16) {
+                const anyFormValue = formValue as any;
+                anyFormValue.startTime = anyFormValue.startTime + ':00';
+            }
+
+            if (username) {
+                this.classService.createClass(formValue, username).subscribe({
+                    next: () => {
+                        this.router.navigate(['/dashboard']);
+                    },
+                    error: (err) => {
+                        console.error('Failed to create class', err);
+                        alert('Error creating class: ' + (err.error || err.message));
+                    }
+                });
+            }
+        }
+    }
+}

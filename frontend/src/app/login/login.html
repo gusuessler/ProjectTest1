@@ -1,18 +1,21 @@
 <div class="login-container">
   <div class="logo-container">
-    <img src="assets/yujLogo.png" alt="Yoga Platform Logo" class="app-logo">
+    <a routerLink="/">
+      <img src="assets/logoTriad.png" alt="Yuj Triad Logo" class="app-logo-triad">
+      <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="app-logo-name">
+    </a>
   </div>
-  
+
   <mat-card class="login-card">
     <mat-card-header>
       <mat-card-title>Welcome Back</mat-card-title>
     </mat-card-header>
-    
+
     <mat-card-content>
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Username</mat-label>
-          <input matInput formControlName="username" placeholder="Entter your username">
+          <input matInput formControlName="username" placeholder="Enter your username">
           <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
             Username is required
           </mat-error>
@@ -31,7 +34,7 @@
         </button>
       </form>
     </mat-card-content>
-    
+
     <mat-card-footer>
       <p>Don't have an account? <a routerLink="/register">Register here</a></p>
     </mat-card-footer>

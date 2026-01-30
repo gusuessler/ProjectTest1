@@ -1,0 +1,48 @@
+<div class="profile-container">
+    <div *ngIf="loading" class="loading-state">
+        <p>Loading profile...</p>
+    </div>
+
+    <div *ngIf="error" class="error-state">
+        <p>User not found.</p>
+        <button mat-button (click)="backToDashboard()">Return to Dashboard</button>
+    </div>
+
+    <mat-card class="profile-card" *ngIf="user && !loading">
+        <div class="profile-header">
+            <div class="avatar-container">
+                <img [src]="'https://ui-avatars.com/api/?name=' + user.username + '&background=random&size=128'"
+                    alt="Profile Avatar" class="profile-avatar">
+            </div>
+            <h2>{{ user.username }}</h2>
+            <span class="role-badge" [ngClass]="user.role?.toLowerCase()">
+                {{ user.role | titlecase }}
+            </span>
+        </div>
+
+        <mat-card-content>
+            <div class="info-section">
+                <h3>Account Details</h3>
+                <div class="info-row">
+                    <mat-icon>person</mat-icon>
+                    <div class="info-text">
+                        <span class="label">Username</span>
+                        <span class="value">{{ user.username }}</span>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <mat-icon>badge</mat-icon>
+                    <div class="info-text">
+                        <span class="label">Role</span>
+                        <span class="value">{{ user.role | titlecase }}</span>
+                    </div>
+                </div>
+            </div>
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+            <button mat-button (click)="backToDashboard()">Back to Dashboard</button>
+            <button mat-raised-button color="primary" *ngIf="isOwnProfile">Edit Profile</button>
+        </mat-card-actions>
+    </mat-card>
+</div>

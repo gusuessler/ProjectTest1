@@ -1,3 +1,15 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
+html {
+    box-sizing: border-box;
+}
+
+*,
+*:before,
+*:after {
+    box-sizing: inherit;
+}
+
 html,
 body {
     height: 100%;
@@ -6,4 +18,95 @@ body {
 body {
     margin: 0;
     font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+// Global styles for Angular Material Overlay components (Menus, Dialogs)
+.custom-user-menu {
+    border-radius: 12px !important;
+    min-width: 320px !important;
+    max-width: none !important;
+    /* Ensure it can grow */
+
+    /* Target the inner content container to manage padding interaction */
+    .mat-mdc-menu-content {
+        padding: 0 !important;
+    }
+
+    /* Re-add padding via the wrapper/header */
+    padding: 12px 0 !important;
+    margin-top: 12px;
+
+    .menu-header {
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 8px;
+        cursor: default;
+        outline: none;
+
+        .welcome-label {
+            font-size: 0.85rem;
+            color: #95a5a6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .username-display {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .role-badge {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            display: inline-block;
+            align-self: flex-start; // Don't stretch
+
+            &.teacher {
+                background-color: #f3e5f5;
+                color: #7b1fa2;
+            }
+
+            &.student {
+                background-color: #e3f2fd;
+                color: #1565c0;
+            }
+
+            &.practitioner {
+                background-color: #e8f5e9;
+                color: #2e7d32;
+            }
+        }
+    }
+
+    .mat-mdc-menu-item {
+        border-radius: 0;
+        margin: 0;
+        height: 52px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+
+        mat-icon {
+            margin-right: 16px;
+            color: #7f8c8d;
+        }
+
+        &:hover {
+            background-color: #f8f9fa;
+
+            mat-icon {
+                color: #3f51b5;
+            }
+        }
+    }
 }

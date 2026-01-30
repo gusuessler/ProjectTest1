@@ -1,17 +1,71 @@
-<mat-toolbar color="primary">
-    <span>Yoga Platform</span>
+<mat-toolbar class="app-toolbar">
+    <div class="logo-area" routerLink="/dashboard">
+        <img src="assets/logoTriad.png" alt="Yuj Triad Logo" class="toolbar-logo-triad">
+        <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="toolbar-logo-name">
+    </div>
+    <!-- My School Menu (Teacher Only) -->
+    <ng-container *ngIf="authService.userRole() === 'TEACHER'">
+        <button mat-button [matMenuTriggerFor]="schoolMenu" #schoolTrigger="matMenuTrigger"
+            (mouseenter)="!schoolTrigger.menuOpen && schoolTrigger.openMenu(); schoolMenuEnter()"
+            (mouseleave)="schoolMenuLeave(schoolTrigger)" class="school-menu-btn">
+            <span>My School</span>
+            <mat-icon>keyboard_arrow_down</mat-icon>
+        </button>
+        <mat-menu #schoolMenu="matMenu" class="custom-user-menu" panelClass="custom-user-menu" [hasBackdrop]="false">
+            <div (mouseenter)="schoolMenuEnter()" (mouseleave)="schoolMenuLeave(schoolTrigger)"
+                style="padding-top: 4px; padding-bottom: 4px;">
+                <button mat-menu-item *ngFor="let school of mySchools" [routerLink]="['/dashboard/school', school.id]">
+                    <mat-icon>school</mat-icon>
+                    <span>{{ school.name }}</span>
+                </button>
+                <mat-divider *ngIf="mySchools.length > 0"></mat-divider>
+                <button mat-menu-item routerLink="/dashboard/create-school">
+                    <mat-icon>add</mat-icon>
+                    <span>Register School</span>
+                </button>
+            </div>
+        </mat-menu>
+    </ng-container>
+
     <span class="spacer"></span>
-    <button mat-button (click)="logout()">Logout</button>
+
+    <button mat-button routerLink="/dashboard/map" class="map-btn">Map</button>
+
+
+    <div class="user-profile-section" *ngIf="authService.username()">
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" #profileTrigger="matMenuTrigger"
+            [routerLink]="['/dashboard/profile', authService.username()]"
+            (mouseenter)="!profileTrigger.menuOpen && profileTrigger.openMenu(); profileMenuEnter()"
+            (mouseleave)="profileMenuLeave(profileTrigger)" class="profile-trigger">
+            <img [src]="'https://ui-avatars.com/api/?name=' + authService.username() + '&background=random'"
+                alt="Profile" class="profile-avatar">
+        </button>
+
+        <mat-menu #userMenu="matMenu" class="custom-user-menu" panelClass="custom-user-menu" xPosition="before"
+            [hasBackdrop]="false">
+            <div (mouseenter)="profileMenuEnter()" (mouseleave)="profileMenuLeave(profileTrigger)">
+                <div class="menu-header">
+                    <span class="welcome-label">Welcome,</span>
+                    <span class="username-display">{{ authService.username() }}</span>
+                    <span class="role-badge" [ngClass]="authService.userRole()?.toLowerCase()"
+                        *ngIf="authService.userRole()">
+                        {{ authService.userRole() | titlecase }} View
+                    </span>
+                </div>
+                <button mat-menu-item [routerLink]="['/dashboard/profile', authService.username()]">
+                    <mat-icon>person</mat-icon>
+                    <span>View Profile</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="logout()">
+                    <mat-icon>logout</mat-icon>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </mat-menu>
+    </div>
 </mat-toolbar>
 
 <div class="dashboard-content">
-    <mat-card class="welcome-card">
-        <mat-card-header>
-            <mat-card-title>Welcome!</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-            <p>You have successfully logged in.</p>
-            <!-- Future: Show different content based on role (Teacher vs Consultant) -->
-        </mat-card-content>
-    </mat-card>
+    <router-outlet></router-outlet>
 </div>

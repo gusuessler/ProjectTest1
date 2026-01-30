@@ -1,0 +1,14 @@
+<div class="dashboard-overview-container">
+    <mat-card class="welcome-card">
+        <mat-card-header>
+            <mat-card-title>Welcome!</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <p>You have successfully logged in.</p>
+
+            <app-teacher-dashboard *ngIf="authService.userRole() === 'TEACHER'"></app-teacher-dashboard>
+            <app-student-dashboard *ngIf="authService.userRole() === 'STUDENT'"></app-student-dashboard>
+            <app-practitioner-dashboard *ngIf="authService.userRole() === 'PRACTITIONER'"></app-practitioner-dashboard>
+        </mat-card-content>
+    </mat-card>
+</div>

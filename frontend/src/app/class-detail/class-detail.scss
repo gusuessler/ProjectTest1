@@ -1,0 +1,121 @@
+.class-detail-container {
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    min-height: calc(100vh - 65px);
+    background-color: #fcfcfc;
+}
+
+.loading-state,
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 50vh;
+    gap: 16px;
+    color: #666;
+}
+
+.detail-card {
+    width: 100%;
+    max-width: 900px;
+    border-radius: 24px;
+    overflow: hidden;
+    padding: 0; // Reset padding for image header
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+
+    .card-header-image {
+        height: 200px;
+        background: linear-gradient(135deg, #1565c0, #0d47a1); // Fallback/Placeholder gradient
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+
+        .overlay {
+            width: 100%;
+            padding: 30px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            color: white;
+
+            h1 {
+                margin: 0 0 8px 0;
+                font-size: 2.5rem;
+                font-weight: 600;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            }
+
+            .meta {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 1.1rem;
+                opacity: 0.9;
+            }
+        }
+    }
+
+    mat-card-content {
+        padding: 30px;
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 250px;
+            gap: 40px;
+
+            @media (max-width: 768px) {
+                grid-template-columns: 1fr;
+            }
+
+            .main-info {
+                h3 {
+                    font-size: 1.5rem;
+                    color: #2c3e50;
+                    margin-bottom: 16px;
+                }
+
+                .description {
+                    font-size: 1.1rem;
+                    line-height: 1.6;
+                    color: #555;
+                    margin-bottom: 30px;
+                }
+
+                .schedule-info {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    border-radius: 12px;
+
+                    mat-icon {
+                        color: #1565c0;
+                    }
+
+                    span {
+                        font-weight: 500;
+                        color: #333;
+                    }
+                }
+            }
+
+            .action-sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+
+                button {
+                    height: 48px;
+                    font-size: 1rem;
+                    border-radius: 24px;
+                }
+
+                .join-btn {
+                    font-weight: 600;
+                    box-shadow: 0 4px 15px rgba(21, 101, 192, 0.3);
+                }
+            }
+        }
+    }
+}

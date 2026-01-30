@@ -1,0 +1,51 @@
+<div class="class-detail-container">
+    <div class="loading-state" *ngIf="loading">
+        <mat-spinner diameter="50"></mat-spinner>
+    </div>
+
+    <div class="error-state" *ngIf="error">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-button (click)="goBack()">Back to Dashboard</button>
+    </div>
+
+    <mat-card class="detail-card" *ngIf="!loading && !error && classDetails">
+        <div class="card-header-image">
+            <!-- Placeholder for class image if available later -->
+            <div class="overlay">
+                <h1>{{ classDetails.title }}</h1>
+                <div class="meta">
+                    <span class="instructor">with {{ classDetails.instructor?.username }}</span>
+                    <span class="dot">•</span>
+                    <span class="duration">{{ classDetails.durationMinutes }} mins</span>
+                </div>
+            </div>
+        </div>
+
+        <mat-card-content>
+            <div class="content-grid">
+                <div class="main-info">
+                    <h3>About this Class</h3>
+                    <p class="description">{{ classDetails.description }}</p>
+
+                    <div class="schedule-info">
+                        <mat-icon>calendar_today</mat-icon>
+                        <span>{{ classDetails.startTime | date:'fullDate' }}</span>
+
+                        <mat-icon>access_time</mat-icon>
+                        <span>{{ classDetails.startTime | date:'shortTime' }}</span>
+                    </div>
+                </div>
+
+                <div class="action-sidebar">
+                    <button mat-raised-button color="primary" class="join-btn">
+                        Join Class
+                    </button>
+                    <button mat-stroked-button (click)="goBack()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
+</div>

@@ -17,6 +17,7 @@ export class AuthService {
   private readonly BACKEND_URL = 'http://localhost:4000/api/users';
 
   loggedIn = signal(false);
+  userRole = signal<string | null>(null);
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -31,6 +32,7 @@ export class AuthService {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem(this.TOKEN_KEY, token);
       this.loggedIn.set(true);
+      this.decodeToken(token);
     }
   }
 
@@ -46,12 +48,41 @@ export class AuthService {
       localStorage.removeItem(this.TOKEN_KEY);
     }
     this.loggedIn.set(false);
+    this.userRole.set(null);
+    this.username.set(null);
   }
 
   checkAuthStatus(): void {
     if (isPlatformBrowser(this.platformId)) {
       const token = this.getToken();
-      this.loggedIn.set(token !== null && token.length > 0);
+      if (token && token.length > 0) {
+        this.loggedIn.set(true);
+        this.decodeToken(token);
+      } else {
+        this.loggedIn.set(false);
+        this.userRole.set(null);
+        this.username.set(null);
+      }
+    }
+  }
+
+  username = signal<string | null>(null);
+
+  private decodeToken(token: string): void {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function (c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+
+      const payload = JSON.parse(jsonPayload);
+      this.userRole.set(payload.role || null);
+      this.username.set(payload.sub || null); // 'sub' usually holds username
+    } catch (e) {
+      console.error('Failed to decode token', e);
+      this.userRole.set(null);
+      this.username.set(null);
     }
   }
 
@@ -70,5 +101,9 @@ export class AuthService {
           this.saveToken(token);
         })
       );
+  }
+
+  getUserProfile(username: string): Observable<any> {
+    return this.http.get<any>(`${this.BACKEND_URL}/${username}`);
   }
 }
