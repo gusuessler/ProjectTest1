@@ -52,6 +52,18 @@ public class User {
         this.role = role;
     }
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "user_lineages", joinColumns = @JoinColumn(name = "user_username"), inverseJoinColumns = @JoinColumn(name = "lineage_id"))
+    private java.util.Set<Lineage> lineages = new java.util.HashSet<>();
+
+    public java.util.Set<Lineage> getLineages() {
+        return lineages;
+    }
+
+    public void setLineages(java.util.Set<Lineage> lineages) {
+        this.lineages = lineages;
+    }
+
     public String getProfileImage() {
         return profileImage;
     }

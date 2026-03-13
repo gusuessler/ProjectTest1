@@ -4,7 +4,7 @@ import { Login } from './login/login';
 import { Dashboard } from './dashboard/dashboard';
 import { DashboardOverview } from './dashboard/overview/dashboard-overview';
 import { LandingComponent } from './landing/landing';
-import { Profile } from './profile/profile';
+import { ProfileComponent } from './profile/profile';
 import { ClassDetail } from './class-detail/class-detail';
 import { authGuard } from './auth.guard';
 import { CreateSchoolComponent } from './dashboard/create-school/create-school';
@@ -21,12 +21,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: DashboardOverview },
-      { path: 'profile/:username', component: Profile },
+      { path: 'profile/:username', component: ProfileComponent, canActivate: [authGuard] },
       { path: 'school/:id', component: SchoolProfileComponent },
       { path: 'class/:id', component: ClassDetail },
       { path: 'map', loadComponent: () => import('./features/map/map-view.component').then(m => m.MapViewComponent) },
       { path: 'create-school', component: CreateSchoolComponent },
-      { path: 'create-class', component: CreateClassComponent }
+      { path: 'create-class', component: CreateClassComponent },
+      { path: 'create-event', loadComponent: () => import('./dashboard/create-event/create-event').then(m => m.CreateEventComponent) },
+      { path: 'chat', loadComponent: () => import('./chat/chat.component').then(m => m.ChatComponent) }
     ]
   },
   { path: '**', redirectTo: '' }

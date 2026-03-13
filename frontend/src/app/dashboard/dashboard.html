@@ -4,6 +4,7 @@
         <img src="assets/logoYujNameBlack.png" alt="Yuj Name Logo" class="toolbar-logo-name"
             [class.inverted-logo]="themeService.isDarkMode()">
     </div>
+
     <!-- My School Menu (Teacher Only) -->
     <ng-container *ngIf="authService.userRole() === 'TEACHER'">
         <button mat-button [matMenuTriggerFor]="schoolMenu" #schoolTrigger="matMenuTrigger"
@@ -28,11 +29,11 @@
         </mat-menu>
     </ng-container>
 
-    <!-- My Classes Menu (All Users) -->
+    <!-- My Activities Menu (All Users) -->
     <button mat-button [matMenuTriggerFor]="classMenu" #classTrigger="matMenuTrigger" style="margin-left: 12px;"
         (mouseenter)="!classTrigger.menuOpen && classTrigger.openMenu(); classMenuEnter()"
         (mouseleave)="classMenuLeave(classTrigger)" class="school-menu-btn">
-        <span>My Classes</span>
+        <span>My Activities</span>
         <mat-icon>keyboard_arrow_down</mat-icon>
     </button>
     <mat-menu #classMenu="matMenu" class="custom-user-menu" panelClass="custom-user-menu" [hasBackdrop]="false">
@@ -50,12 +51,16 @@
             <div *ngIf="myClasses.length === 0" style="padding: 8px 16px; color: var(--icon-color); font-size: 0.9rem;">
                 No upcoming classes
             </div>
-            <!-- Only show Create Class for teachers -->
+            <!-- Only show Create options for teachers -->
             <ng-container *ngIf="authService.userRole() === 'TEACHER'">
                 <mat-divider *ngIf="myClasses.length > 0"></mat-divider>
                 <button mat-menu-item routerLink="/dashboard/create-class">
                     <mat-icon>add_circle_outline</mat-icon>
                     <span>Create Class</span>
+                </button>
+                <button mat-menu-item routerLink="/dashboard/create-event">
+                    <mat-icon>event</mat-icon>
+                    <span>Create Event</span>
                 </button>
             </ng-container>
         </div>
@@ -63,7 +68,90 @@
 
     <span class="spacer"></span>
 
+    <!-- Global Search -->
+    <div class="search-container" [class.expanded]="isSearchOpen" (mouseenter)="onSearchHover()"
+        (mouseleave)="onSearchLeave()">
+        <!-- Search Input (Always in DOM for transitions) -->
+        <mat-form-field appearance="outline" class="search-input">
+            <input matInput #searchInput id="global-search-input" [(ngModel)]="searchQuery" (ngModelChange)="onSearch()"
+                (focus)="onSearchFocus()" (blur)="onSearchBlur()" placeholder="Search..." autocomplete="off">
+            <button mat-icon-button matSuffix *ngIf="searchQuery" (click)="clearSearch()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </mat-form-field>
+
+        <button mat-icon-button (click)="toggleSearch()" (mouseenter)="onButtonHover()" class="search-toggle-btn">
+            <mat-icon>{{ isSearchOpen ? 'close' : 'search' }}</mat-icon>
+        </button>
+
+        <div class="search-results-dropdown"
+            *ngIf="isSearchOpen && (hasResults || isSearching || (searchQuery && !hasResults))">
+            <div class="loading-results" *ngIf="isSearching">
+                <mat-spinner diameter="24"></mat-spinner>
+            </div>
+
+            <div class="results-list" *ngIf="!isSearching && hasResults">
+                <!-- Users -->
+                <div class="result-category" *ngIf="searchResults?.users?.length">
+                    <h4 class="category-title">Users</h4>
+                    <mat-list>
+                        <mat-list-item *ngFor="let user of searchResults?.users" (click)="navigateResult('user', user)">
+                            <mat-icon matListItemIcon>person</mat-icon>
+                            <span matListItemTitle>{{ user.username }}</span>
+                            <span matListItemLine class="role-badge-small">{{ user.role | titlecase }}</span>
+                        </mat-list-item>
+                    </mat-list>
+                </div>
+
+                <!-- Schools -->
+                <div class="result-category" *ngIf="searchResults?.schools?.length">
+                    <h4 class="category-title">Schools</h4>
+                    <mat-list>
+                        <mat-list-item *ngFor="let school of searchResults?.schools"
+                            (click)="navigateResult('school', school)">
+                            <mat-icon matListItemIcon>school</mat-icon>
+                            <span matListItemTitle>{{ school.name }}</span>
+                            <span matListItemLine>{{ school.address }}</span>
+                        </mat-list-item>
+                    </mat-list>
+                </div>
+
+                <!-- Classes -->
+                <div class="result-category" *ngIf="searchResults?.classes?.length">
+                    <h4 class="category-title">Classes</h4>
+                    <mat-list>
+                        <mat-list-item *ngFor="let cls of searchResults?.classes"
+                            (click)="navigateResult('class', cls)">
+                            <mat-icon matListItemIcon>event</mat-icon>
+                            <span matListItemTitle>{{ cls.title }}</span>
+                            <span matListItemLine>{{ cls.startTime | date:'short' }}</span>
+                        </mat-list-item>
+                    </mat-list>
+                </div>
+
+                <!-- Lineages -->
+                <div class="result-category" *ngIf="searchResults?.lineages?.length">
+                    <h4 class="category-title">Lineages</h4>
+                    <mat-list>
+                        <mat-list-item *ngFor="let lineage of searchResults?.lineages"
+                            (click)="navigateResult('lineage', lineage)">
+                            <mat-icon matListItemIcon>self_improvement</mat-icon>
+                            <span matListItemTitle>{{ lineage.name }}</span>
+                        </mat-list-item>
+                    </mat-list>
+                </div>
+            </div>
+
+            <div class="no-results" *ngIf="!isSearching && searchQuery && !hasResults">
+                No results found.
+            </div>
+        </div>
+    </div>
+
     <button mat-button routerLink="/dashboard/map" class="map-btn">Map</button>
+    <button mat-icon-button routerLink="/dashboard/chat" matTooltip="Messages">
+        <mat-icon>chat</mat-icon>
+    </button>
 
 
     <div class="user-profile-section" *ngIf="authService.username()">

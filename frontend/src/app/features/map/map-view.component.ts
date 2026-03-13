@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, inject, ViewEncapsulation, 
 import { CommonModule, isPlatformBrowser, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
-import { MapComponent, MarkerComponent, PopupComponent, ControlComponent } from '@maplibre/ngx-maplibre-gl';
+import { MapComponent, MarkerComponent, ControlComponent } from '@maplibre/ngx-maplibre-gl';
 import { MapService } from '../../map.service';
 import { ClassService } from '../../class.service';
 import { ThemeService } from '../../theme.service';
@@ -16,7 +16,6 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { SchoolMapCardComponent } from './school-map-card.component';
 import { combineLatest } from 'rxjs';
 import { startWith, map } from 'rxjs/operators';
 
@@ -29,9 +28,7 @@ import { startWith, map } from 'rxjs/operators';
         ReactiveFormsModule,
         MapComponent,
         MarkerComponent,
-        PopupComponent,
         MatButtonModule,
-        SchoolMapCardComponent,
         MatProgressSpinnerModule,
         MatCardModule,
         MatFormFieldModule,

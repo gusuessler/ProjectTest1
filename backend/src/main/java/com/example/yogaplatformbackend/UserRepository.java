@@ -11,8 +11,9 @@ public interface UserRepository extends JpaRepository<User, String> {
     // - findAll() - get all users
     // - deleteById(String) - delete by username
     // - existsById(String) - check if user exists
-    
+
     // Custom query method (optional, but useful)
     User findByUsername(String username);
-}
 
+    java.util.List<User> findByUsernameContainingIgnoreCase(String username);
+}

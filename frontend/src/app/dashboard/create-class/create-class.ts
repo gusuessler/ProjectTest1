@@ -8,6 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { ClassService } from '../../class.service';
 import { SchoolService } from '../../school.service';
@@ -29,7 +31,9 @@ import { Observable, of } from 'rxjs';
     MatSelectModule,
     MatCardModule,
     MatIconModule,
-    MatAutocompleteModule
+    MatAutocompleteModule,
+    MatDatepickerModule,
+    MatNativeDateModule
   ],
   template: `
     <div class="create-page-container">
@@ -56,18 +60,56 @@ import { Observable, of } from 'rxjs';
               
               <div class="row">
                  <mat-form-field appearance="outline" class="half-width">
-                    <mat-label>Start Time</mat-label>
-                    <input matInput type="datetime-local" formControlName="startTime">
+                    <mat-label>Date</mat-label>
+                    <input matInput [matDatepicker]="picker" formControlName="startDate">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
                  </mat-form-field>
 
                  <mat-form-field appearance="outline" class="half-width">
-                    <mat-label>Duration (min)</mat-label>
-                    <input matInput type="number" formControlName="durationMinutes">
+                    <mat-label>Time</mat-label>
+                    <mat-select formControlName="time">
+                        <mat-option *ngFor="let t of timeOptions" [value]="t">{{ t }}</mat-option>
+                    </mat-select>
+                 </mat-form-field>
+
+                 <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>Duration</mat-label>
+                    <mat-select formControlName="durationMinutes">
+                        <mat-option [value]="15">15 min</mat-option>
+                        <mat-option [value]="30">30 min</mat-option>
+                        <mat-option [value]="45">45 min</mat-option>
+                        <mat-option [value]="60">60 min (1 hr)</mat-option>
+                        <mat-option [value]="75">75 min (1 hr 15m)</mat-option>
+                        <mat-option [value]="90">90 min (1 hr 30m)</mat-option>
+                        <mat-option [value]="120">120 min (2 hrs)</mat-option>
+                    </mat-select>
                  </mat-form-field>
               </div>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Class Type</mat-label>
+                <mat-select formControlName="classType" (selectionChange)="onClassTypeChange($event)">
+                  <mat-option value="IN_PERSON">
+                    <mat-icon class="option-icon">place</mat-icon> In-Person
+                  </mat-option>
+                  <mat-option value="ONLINE">
+                    <mat-icon class="option-icon">videocam</mat-icon> Online (Live)
+                  </mat-option>
+                  <mat-option value="REMOTE">
+                    <mat-icon class="option-icon">cloud</mat-icon> Remote (Recorded/Async)
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width" *ngIf="classForm.get('classType')?.value !== 'IN_PERSON'">
+                <mat-label>Meeting Link</mat-label>
+                <input matInput formControlName="meetingLink" placeholder="https://zoom.us/j/...">
+                <mat-icon matSuffix>link</mat-icon>
+              </mat-form-field>
             </div>
 
-            <div class="form-section">
+            <div class="form-section" *ngIf="classForm.get('classType')?.value === 'IN_PERSON'">
               <h3>Location & Venue</h3>
               <p class="section-hint">Select a school you are registered with, or search for a custom location.</p>
               
@@ -213,12 +255,28 @@ export class CreateClassComponent implements OnInit {
   schools: any[] = [];
   selectedFileName: string | null = null;
   filteredAddresses: Observable<GeocodingResult[]> | undefined;
+  timeOptions = this.generateTimeOptions();
+
+  private generateTimeOptions(): string[] {
+    const times = [];
+    for (let h = 0; h < 24; h++) {
+      for (let m = 0; m < 60; m += 15) {
+        const hour = h.toString().padStart(2, '0');
+        const minute = m.toString().padStart(2, '0');
+        times.push(`${hour}:${minute}`);
+      }
+    }
+    return times;
+  }
 
   classForm = this.fb.group({
     title: ['', Validators.required],
     description: [''],
-    startTime: ['', Validators.required],
+    startDate: ['', Validators.required],
+    time: ['', Validators.required],
     durationMinutes: [60, [Validators.required, Validators.min(15)]],
+    classType: ['IN_PERSON', Validators.required],
+    meetingLink: [''],
     schoolId: [null],
     location: [''],
     latitude: [null],
@@ -277,6 +335,21 @@ export class CreateClassComponent implements OnInit {
     }
   }
 
+  onClassTypeChange(event: any) {
+    const classType = event.value;
+    const meetingLinkControl = this.classForm.get('meetingLink');
+
+    if (classType !== 'IN_PERSON') {
+      // Make meeting link required for online/remote classes
+      meetingLinkControl?.setValidators([Validators.required]);
+    } else {
+      // Clear meeting link requirement for in-person classes
+      meetingLinkControl?.clearValidators();
+      meetingLinkControl?.setValue('');
+    }
+    meetingLinkControl?.updateValueAndValidity();
+  }
+
   cancel() {
     this.router.navigate(['/dashboard']);
   }
@@ -286,27 +359,40 @@ export class CreateClassComponent implements OnInit {
       const formValue = this.classForm.value;
       const username = this.authService.username();
 
-      // Format Start Time
-      if (formValue.startTime && formValue.startTime.length === 16) {
-        const anyFormValue = formValue as any;
-        anyFormValue.startTime = anyFormValue.startTime + ':00';
-      }
+      // Combine Date and Time into 'startTime'
+      const date = new Date(formValue.startDate!);
+      const timeParts = formValue.time!.split(':');
+      date.setHours(parseInt(timeParts[0], 10), parseInt(timeParts[1], 10), 0);
 
-      // Map frontend form to backend model
-      // Backend expects 'locationName', form has 'location'
-      // However, the Service likely sends it as 'location' unless we change it.
-      // Let's create the proper payload.
+      // Adjust for timezone offset to send correct ISO string or local time
+      // Spring Boot backend likely expects ISO string.
+      // However, typical datetime-local sends 'YYYY-MM-DDTHH:mm'.
+      // Let's format manually to 'YYYY-MM-DDTHH:mm:00' to be safe and consistent with previous implementation.
+      const year = date.getFullYear();
+      const month = ('0' + (date.getMonth() + 1)).slice(-2);
+      const day = ('0' + date.getDate()).slice(-2);
+      const hours = ('0' + date.getHours()).slice(-2);
+      const minutes = ('0' + date.getMinutes()).slice(-2);
+      const formattedStartTime = `${year}-${month}-${day}T${hours}:${minutes}:00`;
+
       const payload = {
-        ...formValue,
-        locationName: formValue.location
+        title: formValue.title,
+        description: formValue.description,
+        startTime: formattedStartTime, // Combined start time
+        durationMinutes: formValue.durationMinutes,
+        classType: formValue.classType,
+        meetingLink: formValue.meetingLink,
+        schoolId: formValue.schoolId,
+        locationName: formValue.location, // Backend expects locationName
+        latitude: formValue.latitude,
+        longitude: formValue.longitude,
+        inviteOnly: formValue.inviteOnly
       };
 
       if (username) {
         this.classService.createClass(payload, username).subscribe({
           next: () => {
-            // Trigger dashboard refresh
             this.refreshService.triggerClassesRefresh();
-            // Navigate to dashboard
             this.router.navigate(['/dashboard']);
           },
           error: (err) => {

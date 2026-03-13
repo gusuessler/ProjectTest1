@@ -51,7 +51,7 @@ import { MatIconModule } from '@angular/material/icon';
       background: var(--menu-bg);
       border-radius: 16px;
       box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
 
     .card-header {

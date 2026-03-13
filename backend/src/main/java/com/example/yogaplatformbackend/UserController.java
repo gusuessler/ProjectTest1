@@ -91,8 +91,22 @@ public class UserController {
         profile.setRole(user.getRole());
         // Map entity's profileImage to DTO's profilePictureUrl
         profile.setProfilePictureUrl(user.getProfileImage());
+        profile.setLineages(user.getLineages());
 
         return ResponseEntity.ok(profile);
+    }
+
+    @PutMapping("/{username}/lineages")
+    public ResponseEntity<?> updateLineages(@PathVariable String username,
+            @RequestBody java.util.Set<Lineage> lineages) {
+        Optional<User> userOpt = userRepository.findById(username);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        User user = userOpt.get();
+        user.setLineages(lineages);
+        userRepository.save(user);
+        return ResponseEntity.ok("Lineages updated");
     }
 
     @PutMapping("/{username}/profile-picture")
@@ -125,34 +139,4 @@ public class UserController {
         }
     }
 
-    // DTO for user profile (excludes password)
-    public static class UserProfileDTO {
-        private String username;
-        private String role;
-        private String profilePictureUrl;
-
-        public String getUsername() {
-            return username;
-        }
-
-        public void setUsername(String username) {
-            this.username = username;
-        }
-
-        public String getRole() {
-            return role;
-        }
-
-        public void setRole(String role) {
-            this.role = role;
-        }
-
-        public String getProfilePictureUrl() {
-            return profilePictureUrl;
-        }
-
-        public void setProfilePictureUrl(String profilePictureUrl) {
-            this.profilePictureUrl = profilePictureUrl;
-        }
-    }
 }

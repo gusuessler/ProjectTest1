@@ -12,4 +12,6 @@ public interface YogaClassRepository extends JpaRepository<YogaClass, Long> {
 
     @Query("SELECT c FROM YogaClass c JOIN c.participants p WHERE p.username = :username")
     List<YogaClass> findByParticipantsUsername(@Param("username") String username);
+
+    List<YogaClass> findByTitleContainingIgnoreCase(String title);
 }

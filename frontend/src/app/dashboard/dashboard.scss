@@ -136,7 +136,7 @@
 
 // Global font enforcement for dashboard components
 :host {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     display: flex;
     flex-direction: column;
     height: 100vh;
@@ -150,5 +150,216 @@ h1,
 h2,
 h3,
 p {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+}
+
+
+// Search
+.search-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end; // Align content to right if container grows
+    margin-left: auto; // Push to right if needed, but usually kept in flow
+    margin-right: 12px; // Space before Map button
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    // Hover or Open state
+    &:hover,
+    &.expanded {
+        flex: 0 1 420px;
+
+        .search-input {
+            width: 100%;
+            opacity: 1;
+            margin-right: 4px;
+            pointer-events: auto;
+        }
+    }
+
+    .search-toggle-btn {
+        color: var(--text-color);
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+        margin-left: 0;
+    }
+
+    .search-input {
+        width: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+        // Remove ALL default Material spacing and alignment
+        ::ng-deep .mat-mdc-text-field-wrapper {
+            padding: 0 !important;
+            background: transparent;
+            height: 40px;
+        }
+
+        ::ng-deep .mat-mdc-form-field-flex {
+            padding: 0 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            background: var(--bg-color);
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        // Critical: Remove Material's default infix padding/spacing
+        ::ng-deep .mat-mdc-form-field-infix {
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            min-height: unset !important;
+            width: auto;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        // Force subscript wrapper to have no height
+        ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+            display: none !important;
+        }
+
+        // Hide default ugly outline to use our custom border
+        ::ng-deep .mdc-notched-outline {
+            display: none !important;
+        }
+
+        ::ng-deep .mat-mdc-input-element {
+            margin: 0 !important;
+            padding: 0 !important;
+            caret-color: var(--primary-color);
+            font-size: 0.95rem;
+            color: var(--text-color);
+            line-height: 1.5;
+        }
+
+        // Close button inside input
+        button {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            margin: 0;
+
+            mat-icon {
+                font-size: 18px;
+                width: 18px;
+                height: 18px;
+            }
+        }
+    }
+
+    .search-results-dropdown {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        background: var(--bg-color);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        max-height: none; // Remove max-height to avoid scrollbars
+        overflow: visible; // No scrollbars
+        padding: 8px 0;
+        color: var(--text-color);
+        z-index: 1000;
+        animation: slideDown 0.2s ease-out;
+        border: 1px solid var(--border-color);
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-results,
+        .no-results {
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .results-list {
+            padding: 0;
+
+            .category-title {
+                padding: 12px 16px 8px;
+                margin: 0;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                font-weight: 700;
+                letter-spacing: 0.8px;
+                background: transparent;
+            }
+
+            mat-list {
+                padding: 0;
+            }
+
+            mat-list-item {
+                cursor: pointer;
+                color: var(--text-color);
+                border-radius: 8px;
+                margin: 0 8px 4px;
+                height: auto;
+                min-height: 48px;
+                transition: background 0.2s ease;
+                overflow: hidden; // Prevent internal overflow
+
+                &:hover {
+                    background: var(--bg-color-hover);
+                }
+
+                ::ng-deep .mdc-list-item__content {
+                    padding: 8px 0 !important;
+                    overflow: hidden; // Ensure content doesn't spill
+                }
+
+                // Force text truncation
+                ::ng-deep .mat-mdc-list-item-title,
+                ::ng-deep .mat-mdc-list-item-line {
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    display: block !important;
+                    color: var(--text-color) !important; // Force visible text color
+                }
+
+                ::ng-deep .mat-mdc-list-item-line {
+                    color: var(--text-muted) !important; // Muted color for secondary text
+                }
+
+                .role-badge-small {
+                    font-size: 0.75rem;
+                    padding: 2px 8px;
+                    border-radius: 12px;
+                    background: rgba(0, 0, 0, 0.05);
+                    margin-left: 8px;
+                    color: var(--text-muted);
+                    font-weight: 500;
+                    white-space: nowrap; // Keep badge on one line
+                }
+
+                mat-icon {
+                    color: var(--icon-color);
+                    margin-right: 12px;
+                }
+            }
+        }
+    }
 }

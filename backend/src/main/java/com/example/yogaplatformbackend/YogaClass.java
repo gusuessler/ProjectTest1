@@ -30,11 +30,23 @@ public class YogaClass {
     private Double longitude;
     private String locationName; // E.g. "Central Park" or "Yuj Main Studio"
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ClassType classType = ClassType.IN_PERSON; // Default to in-person
+
+    private String meetingLink; // For online/remote classes
+
     private boolean inviteOnly = false; // Default to open
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "class_participants", joinColumns = @JoinColumn(name = "class_id"), inverseJoinColumns = @JoinColumn(name = "user_username"))
     private java.util.Set<User> participants = new java.util.HashSet<>();
+
+    public enum ClassType {
+        IN_PERSON,
+        ONLINE,
+        REMOTE
+    }
 
     public YogaClass() {
     }
@@ -125,5 +137,21 @@ public class YogaClass {
 
     public void setParticipants(java.util.Set<User> participants) {
         this.participants = participants;
+    }
+
+    public ClassType getClassType() {
+        return classType;
+    }
+
+    public void setClassType(ClassType classType) {
+        this.classType = classType;
+    }
+
+    public String getMeetingLink() {
+        return meetingLink;
+    }
+
+    public void setMeetingLink(String meetingLink) {
+        this.meetingLink = meetingLink;
     }
 }

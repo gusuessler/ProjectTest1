@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, computed, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,12 +12,16 @@ import { SchoolService } from '../school.service';
 import { ClassService } from '../class.service';
 import { DataRefreshService } from '../data-refresh.service';
 import { ThemeService } from '../theme.service';
-import { TeacherDashboard } from './teacher-dashboard';
-import { StudentDashboard } from './student-dashboard';
-import { PractitionerDashboard } from './practitioner-dashboard';
 import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { SearchService, SearchResultDTO } from './search.service';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-dashboard',
@@ -32,9 +36,12 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
     MatIconModule,
     MatDividerModule,
     MatSlideToggleModule,
-    TeacherDashboard,
-    StudentDashboard,
-    PractitionerDashboard
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatListModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule
   ],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.scss']
@@ -48,10 +55,22 @@ export class Dashboard implements OnInit, OnDestroy {
   private schoolService = inject(SchoolService);
   private classService = inject(ClassService);
   private refreshService = inject(DataRefreshService);
+  private searchService = inject(SearchService);
+  private cdr = inject(ChangeDetectorRef);
+  private ngZone = inject(NgZone);
 
   mySchools: any[] = [];
   myClasses: any[] = [];
   private subscriptions = new Subscription();
+
+  // Search
+  isSearchOpen = false;
+  searchQuery = '';
+  searchResults: SearchResultDTO | null = null;
+  isSearching = false;
+  private searchFocused = false;
+  private searchHovered = false;
+  private closeTimeout: any;
 
   ngOnInit() {
     this.loadData();
@@ -90,6 +109,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscriptions.unsubscribe();
+    if (this.closeTimeout) clearTimeout(this.closeTimeout);
   }
 
   loadData() {
@@ -188,5 +208,130 @@ export class Dashboard implements OnInit, OnDestroy {
     this.classTimeout = setTimeout(() => {
       trigger.closeMenu();
     }, 400);
+  }
+
+  // Search Methods
+  toggleSearch() {
+    this.isSearchOpen = !this.isSearchOpen;
+    if (this.isSearchOpen) {
+      setTimeout(() => document.getElementById('global-search-input')?.focus(), 100);
+    } else {
+      this.searchQuery = '';
+      this.searchResults = null;
+    }
+  }
+
+  onButtonHover() {
+    if (!this.isSearchOpen) {
+      this.isSearchOpen = true;
+      setTimeout(() => document.getElementById('global-search-input')?.focus(), 150);
+    }
+  }
+
+  onSearchHover() {
+    this.searchHovered = true;
+    if (this.closeTimeout) {
+      clearTimeout(this.closeTimeout);
+      this.closeTimeout = null;
+    }
+  }
+
+  onSearchLeave() {
+    this.searchHovered = false;
+    this.scheduleClose();
+  }
+
+  onSearchFocus() {
+    this.searchFocused = true;
+    if (this.closeTimeout) {
+      clearTimeout(this.closeTimeout);
+      this.closeTimeout = null;
+    }
+  }
+
+  onSearchBlur() {
+    this.searchFocused = false;
+    this.scheduleClose();
+  }
+
+  private scheduleClose() {
+    // Only close if not focused and not hovered
+    if (!this.searchFocused && !this.searchHovered) {
+      this.closeTimeout = setTimeout(() => {
+        if (!this.searchFocused && !this.searchHovered) {
+          this.isSearchOpen = false;
+          this.searchQuery = '';
+          this.searchResults = null;
+        }
+      }, 300);
+    }
+  }
+
+  clearSearch() {
+    this.searchQuery = '';
+    this.searchResults = null;
+    this.onSearch();
+    setTimeout(() => document.getElementById('global-search-input')?.focus(), 50);
+  }
+
+  onSearch() {
+    if (!this.searchQuery.trim()) {
+      this.ngZone.run(() => {
+        this.searchResults = null;
+        this.cdr.detectChanges();
+      });
+      return;
+    }
+
+    this.ngZone.run(() => {
+      this.isSearching = true;
+      this.cdr.detectChanges();
+    });
+
+    this.searchService.search(this.searchQuery).subscribe({
+      next: (results) => {
+        this.ngZone.run(() => {
+          this.searchResults = results;
+          this.isSearching = false;
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err) => {
+        console.error('Search failed', err);
+        this.ngZone.run(() => {
+          this.isSearching = false;
+          this.cdr.detectChanges();
+        });
+      }
+    });
+  }
+
+  get hasResults(): boolean {
+    if (!this.searchResults) return false;
+    return (this.searchResults.users?.length > 0 ||
+      this.searchResults.schools?.length > 0 ||
+      this.searchResults.classes?.length > 0 ||
+      this.searchResults.lineages?.length > 0);
+  }
+
+  navigateResult(type: 'user' | 'school' | 'class' | 'lineage', item: any) {
+    this.isSearchOpen = false;
+    this.searchQuery = '';
+    this.searchResults = null;
+
+    switch (type) {
+      case 'user':
+        this.router.navigate(['/dashboard/profile', item.username]);
+        break;
+      case 'school':
+        this.router.navigate(['/dashboard/school', item.id]);
+        break;
+      case 'class':
+        this.router.navigate(['/dashboard/class', item.id]);
+        break;
+      case 'lineage':
+        // No lineage detail page yet, just close
+        break;
+    }
   }
 }
