@@ -24,17 +24,19 @@ public class YogaClassController {
 
     @PostMapping
     public ResponseEntity<?> createClass(@RequestBody YogaClass yogaClass, @RequestParam String username) {
-        // In a real app, use @AuthenticationPrincipal to get the logged-in user
-        // For simplicity now, passing username as param (secure this later!)
+        try {
+            User instructor = userRepository.findById(username).orElse(null);
+            if (instructor == null || !"TEACHER".equals(instructor.getRole())) {
+                return ResponseEntity.badRequest().body("Invalid instructor");
+            }
 
-        User instructor = userRepository.findById(username).orElse(null);
-        if (instructor == null || !"TEACHER".equals(instructor.getRole())) {
-            return ResponseEntity.badRequest().body("Invalid instructor");
+            yogaClass.setInstructor(instructor);
+            YogaClass savedClass = yogaClassRepository.save(yogaClass);
+            return ResponseEntity.ok(savedClass);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Error creating class: " + e.getMessage() + " | root cause: " + (e.getCause() != null ? e.getCause().getMessage() : "none"));
         }
-
-        yogaClass.setInstructor(instructor);
-        YogaClass savedClass = yogaClassRepository.save(yogaClass);
-        return ResponseEntity.ok(savedClass);
     }
 
     @GetMapping("/instructor/{username}")

@@ -31,12 +31,11 @@ public class YogaClass {
     private String locationName; // E.g. "Central Park" or "Yuj Main Studio"
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private ClassType classType = ClassType.IN_PERSON; // Default to in-person
 
     private String meetingLink; // For online/remote classes
 
-    private boolean inviteOnly = false; // Default to open
+    private Boolean inviteOnly = false; // Default to open
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "class_participants", joinColumns = @JoinColumn(name = "class_id"), inverseJoinColumns = @JoinColumn(name = "user_username"))
@@ -123,11 +122,11 @@ public class YogaClass {
         this.locationName = locationName;
     }
 
-    public boolean isInviteOnly() {
+    public Boolean isInviteOnly() {
         return inviteOnly;
     }
 
-    public void setInviteOnly(boolean inviteOnly) {
+    public void setInviteOnly(Boolean inviteOnly) {
         this.inviteOnly = inviteOnly;
     }
 

@@ -14,7 +14,7 @@ export interface SearchResultDTO {
 })
 export class SearchService {
     private http = inject(HttpClient);
-    private apiUrl = 'http://localhost:8080/api/search';
+    private apiUrl = 'http://localhost:4000/api/search';
 
     search(query: string): Observable<SearchResultDTO> {
         return this.http.get<SearchResultDTO>(this.apiUrl, { params: { query } });

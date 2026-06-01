@@ -91,7 +91,7 @@ export class ProfileComponent implements OnInit {
         this.loading = true;
         this.isOwnProfile = (targetUser === currentUser);
 
-        this.http.get<any>(`http://localhost:8080/api/users/${targetUser}`)
+        this.http.get<any>(`http://localhost:4000/api/users/${targetUser}`)
             .subscribe({
                 next: (data) => {
                     this.user = data;
@@ -219,7 +219,7 @@ export class ProfileComponent implements OnInit {
     updateProfilePicture(url: string) {
         if (!this.user) return;
         this.isSaving = true;
-        this.http.put(`http://localhost:8080/api/users/${this.user.username}/profile-picture`, {
+        this.http.put(`http://localhost:4000/api/users/${this.user.username}/profile-picture`, {
             profilePictureUrl: url
         }, { responseType: 'text' }).subscribe({
             next: () => {

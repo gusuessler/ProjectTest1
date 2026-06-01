@@ -137,4 +137,10 @@ export class ClassDetail implements OnInit {
     goBack() {
         this.router.navigate(['/dashboard']);
     }
+
+    goToProfile(username: string) {
+        if (username) {
+            this.router.navigate(['/dashboard/profile', username]);
+        }
+    }
 }

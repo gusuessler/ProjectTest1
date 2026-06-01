@@ -4,7 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
-@CrossOrigin(origins = { "http://localhost:4200", "http://localhost:4201", "http://localhost:8080" })
+@CrossOrigin(origins = { "http://localhost:4200", "http://localhost:4201", "http://localhost:4000" })
 @RestController
 @RequestMapping("/api/events")
 public class EventController {

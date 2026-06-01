@@ -61,6 +61,35 @@
                     <button mat-stroked-button (click)="goBack()">
                         Back to Dashboard
                     </button>
+                    
+                    <div class="participants-list-container" *ngIf="classDetails.participants || classDetails.instructor">
+                        <h4>Class Attendees</h4>
+                        <div class="participant-list">
+                            <!-- Host (Teacher) -->
+                            <div class="participant-item host-item" *ngIf="classDetails.instructor" (click)="goToProfile(classDetails.instructor.username)">
+                                <div class="avatar">
+                                    <img [src]="classDetails.instructor.profileImage || 'assets/placeholder-profile.png'" 
+                                         onerror="this.src='https://ui-avatars.com/api/?name=User&background=random'" alt="Avatar">
+                                </div>
+                                <div class="participant-details">
+                                    <span class="name">{{ classDetails.instructor.username }}</span>
+                                    <span class="role-badge">Host</span>
+                                </div>
+                            </div>
+                            <!-- Participants -->
+                            <ng-container *ngIf="classDetails.participants">
+                                <div class="participant-item" *ngFor="let p of classDetails.participants" (click)="goToProfile(p.username)">
+                                    <div class="avatar">
+                                        <img [src]="p.profileImage || 'assets/placeholder-profile.png'" 
+                                             onerror="this.src='https://ui-avatars.com/api/?name=User&background=random'" alt="Avatar">
+                                    </div>
+                                    <div class="participant-details">
+                                        <span class="name">{{ p.username }}</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
                 </div>
             </div>
         </mat-card-content>

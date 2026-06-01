@@ -28,8 +28,8 @@ export interface Conversation {
 @Injectable({ providedIn: 'root' })
 export class ChatService {
     private http = inject(HttpClient);
-    private API_URL = 'http://localhost:8080/api/chat';
-    private WS_URL = 'http://localhost:8080/ws';
+    private API_URL = 'http://localhost:4000/api/chat';
+    private WS_URL = 'http://localhost:4000/ws';
 
     private stompClient: Client;
     private newMessageSubject = new Subject<Message>();

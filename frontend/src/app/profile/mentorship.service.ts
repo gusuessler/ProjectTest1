@@ -25,7 +25,7 @@ export interface Mentorship {
 export class MentorshipService {
     private http = inject(HttpClient);
     private authService = inject(AuthService);
-    private apiUrl = 'http://localhost:8080/api';
+    private apiUrl = 'http://localhost:4000/api';
 
     getLineages(): Observable<Lineage[]> {
         return this.http.get<Lineage[]>(`${this.apiUrl}/lineages`);

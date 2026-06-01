@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class EventService {
     private http = inject(HttpClient);
-    private API_URL = 'http://localhost:8080/api/events';
+    private API_URL = 'http://localhost:4000/api/events';
 
     getEvents(): Observable<any[]> {
         return this.http.get<any[]>(this.API_URL);
